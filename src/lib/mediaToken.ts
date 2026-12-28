@@ -1,0 +1,64 @@
+import crypto from "crypto";
+
+export type VideoVariant = "desktop" | "mobile";
+
+const PROCESS_FALLBACK_SECRET = crypto
+  .createHash("sha256")
+  .update(
+    `${process.cwd()}|hitech-enviro-media-stream-v1|${process.env.HOSTNAME ?? "local"}`
+  )
+  .digest("hex");
+
+function getSigningSecret(): string {
+  return process.env.MEDIA_SIGNING_SECRET || PROCESS_FALLBACK_SECRET;
+}
+
+export function createMediaToken(
+  variant: VideoVariant,
+  ttlSeconds = 600
+): { token: string; expiresAt: number } {
+  const expiresAt = Math.floor(Date.now() / 1000) + ttlSeconds;
+  const payload = `${variant}.${expiresAt}`;
+  const sig = crypto
+    .createHmac("sha256", getSigningSecret())
+    .update(payload)
+    .digest("base64url");
+  return {
+    token: `${payload}.${sig}`,
+    expiresAt,
+  };
+}
+
+export function verifyMediaToken(
+  token: string | null
+): { valid: true; variant: VideoVariant } | { valid: false } {
+  if (!token) return { valid: false };
+  const parts = token.split(".");
+  if (parts.length !== 3) return { valid: false };
+
+  const [variantRaw, expRaw, sig] = parts;
+  if (variantRaw !== "desktop" && variantRaw !== "mobile") {
+    return { valid: false };
+  }
+
+  const expiresAt = Number(expRaw);
+  if (!Number.isFinite(expiresAt) || expiresAt < Math.floor(Date.now() / 1000)) {
+    return { valid: false };
+  }
+
+  const expectedSig = crypto
+    .createHmac("sha256", getSigningSecret())
+    .update(`${variantRaw}.${expRaw}`)
+    .digest("base64url");
+
+  const sigBuf = Buffer.from(sig);
+  const expectedBuf = Buffer.from(expectedSig);
+  if (
+    sigBuf.length !== expectedBuf.length ||
+    !crypto.timingSafeEqual(sigBuf, expectedBuf)
+  ) {
+    return { valid: false };
+  }
+
+  return { valid: true, variant: variantRaw };
+}

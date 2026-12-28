@@ -1,0 +1,222 @@
+import Image from "next/image";
+import Link from "next/link";
+import { Phone, Mail, MapPin, ShieldCheck, ArrowUpRight } from "lucide-react";
+import { COMPANY } from "@/data/company";
+
+export function Footer() {
+  return (
+    <footer className="bg-[#071426] text-slate-300 border-t border-white/10">
+      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-12">
+          {/* Brand Column */}
+          <div className="lg:col-span-4">
+            <Link
+              href="/"
+              className="inline-block rounded-md bg-white p-3 shadow-sm"
+              aria-label="Hitech Enviro Solutions"
+            >
+              <Image
+                src={COMPANY.assets.logo}
+                alt="Hitech Enviro Solutions — ISO 9001:2015 Certified"
+                width={180}
+                height={108}
+                className="h-14 w-auto object-contain"
+              />
+            </Link>
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-slate-300">
+              Industrial engineering, Pre-Engineered Buildings (PEB), heavy
+              structural steel fabrication, cladding &amp; glazing, and turnkey
+              water &amp; wastewater treatment systems across India.
+            </p>
+            <div className="mt-5 inline-flex items-center gap-2 rounded border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-300">
+              <ShieldCheck className="h-4 w-4 text-emerald-400" aria-hidden="true" />
+              <span>{COMPANY.certification} Organization</span>
+            </div>
+          </div>
+
+          {/* Quick Links */}
+          <div className="lg:col-span-2">
+            <h3 className="text-xs font-bold uppercase tracking-[0.16em] text-white">
+              Corporate
+            </h3>
+            <ul className="mt-4 space-y-2.5 text-sm">
+              <li>
+                <Link href="/" className="hover:text-emerald-400 transition-colors">
+                  Home
+                </Link>
+              </li>
+              <li>
+                <Link href="/about" className="hover:text-emerald-400 transition-colors">
+                  About Us
+                </Link>
+              </li>
+              <li>
+                <Link href="/projects" className="hover:text-emerald-400 transition-colors">
+                  Projects Portfolio
+                </Link>
+              </li>
+              <li>
+                <Link href="/industries" className="hover:text-emerald-400 transition-colors">
+                  Industries Served
+                </Link>
+              </li>
+              <li>
+                <Link href="/infrastructure" className="hover:text-emerald-400 transition-colors">
+                  Our Infrastructure
+                </Link>
+              </li>
+              <li>
+                <Link href="/gallery" className="hover:text-emerald-400 transition-colors">
+                  Gallery
+                </Link>
+              </li>
+              <li>
+                <Link href="/contact" className="hover:text-emerald-400 transition-colors">
+                  Contact Us
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Services Links */}
+          <div className="lg:col-span-3">
+            <h3 className="text-xs font-bold uppercase tracking-[0.16em] text-white">
+              Engineering Divisions
+            </h3>
+            <ul className="mt-4 space-y-2.5 text-sm">
+              <li>
+                <Link
+                  href="/services#peb"
+                  className="hover:text-emerald-400 transition-colors"
+                >
+                  Pre-Engineered Buildings (PEB)
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/services#structural-steel"
+                  className="hover:text-emerald-400 transition-colors"
+                >
+                  Structural Steel &amp; Fabrication
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/services#cladding-glazing"
+                  className="hover:text-emerald-400 transition-colors"
+                >
+                  Cladding &amp; Glazing Systems
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/services#water-treatment"
+                  className="hover:text-emerald-400 transition-colors"
+                >
+                  ETP / STP / ZLD / RO Plants
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/services#pipeline-works"
+                  className="hover:text-emerald-400 transition-colors"
+                >
+                  Turnkey Pipeline &amp; Monitoring
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/services#om-services"
+                  className="hover:text-emerald-400 transition-colors"
+                >
+                  Operation &amp; Maintenance (O&amp;M)
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Official Contact Details */}
+          <div className="lg:col-span-3">
+            <h3 className="text-xs font-bold uppercase tracking-[0.16em] text-white">
+              Head Office &amp; Facility
+            </h3>
+            <div className="mt-4 space-y-3 text-sm">
+              <div className="flex items-start gap-2.5">
+                <MapPin
+                  className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400"
+                  aria-hidden="true"
+                />
+                <address className="not-italic leading-relaxed text-slate-300">
+                  <strong className="block text-white">{COMPANY.name}</strong>
+                  {COMPANY.address.line1}
+                  <br />
+                  {COMPANY.address.line2}
+                  <br />
+                  {COMPANY.address.line3}
+                  <br />
+                  {COMPANY.address.line4}
+                </address>
+              </div>
+
+              <div className="flex items-center gap-2.5">
+                <Phone
+                  className="h-4 w-4 shrink-0 text-emerald-400"
+                  aria-hidden="true"
+                />
+                <a
+                  href={COMPANY.phoneHref}
+                  className="font-medium text-white hover:text-emerald-400 transition-colors"
+                >
+                  {COMPANY.phone}
+                </a>
+              </div>
+
+              <div className="flex items-start gap-2.5">
+                <Mail
+                  className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400"
+                  aria-hidden="true"
+                />
+                <div className="flex flex-col gap-1">
+                  <a
+                    href={`mailto:${COMPANY.emailPrimary}`}
+                    className="hover:text-emerald-400 transition-colors break-all"
+                  >
+                    {COMPANY.emailPrimary}
+                  </a>
+                  <a
+                    href={`mailto:${COMPANY.emailSecondary}`}
+                    className="hover:text-emerald-400 transition-colors break-all"
+                  >
+                    {COMPANY.emailSecondary}
+                  </a>
+                </div>
+              </div>
+
+              <a
+                href={COMPANY.mapsQueryUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 pt-1 text-xs font-semibold text-emerald-400 hover:text-emerald-300"
+              >
+                <span>Open in Google Maps</span>
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom Legal Bar */}
+        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-slate-400 sm:flex-row">
+          <p>
+            &copy; {new Date().getFullYear()} {COMPANY.name}. All rights
+            reserved.
+          </p>
+          <p>
+            {COMPANY.certification} &bull; Pernambut Taluk, Vellore District,
+            Tamil Nadu, India
+          </p>
+        </div>
+      </div>
+    </footer>
+  );
+}
