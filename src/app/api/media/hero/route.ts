@@ -28,7 +28,12 @@ export async function GET(request: Request) {
     verification.variant === "mobile"
       ? "hitech-aerial-720p.mp4"
       : "hitech-aerial-1080p.mp4";
-  const filePath = path.join(/*turbopackIgnore: true*/ process.cwd(), "private-media", "videos", fileName);
+  const filePath = path.join(
+    /*turbopackIgnore: true*/ process.cwd(),
+    "private-media",
+    "videos",
+    fileName
+  );
 
   if (!fs.existsSync(/*turbopackIgnore: true*/ filePath)) {
     return new Response("Media not found", { status: 404 });
@@ -42,7 +47,7 @@ export async function GET(request: Request) {
     "Content-Type": "video/mp4",
     "Accept-Ranges": "bytes",
     "Content-Disposition": "inline",
-    "Cache-Control": "private, no-store, max-age=0",
+    "Cache-Control": "private, max-age=3600",
     "X-Content-Type-Options": "nosniff",
     "X-Robots-Tag": "noindex, noarchive",
   };
@@ -60,7 +65,8 @@ export async function GET(request: Request) {
 
     const start = Number(match[1]);
     const requestedEnd = match[2] ? Number(match[2]) : fileSize - 1;
-    const maxChunk = 2 * 1024 * 1024 - 1;
+    // Stream up to 5 MB per range chunk for smooth uninterrupted playback & seeking
+    const maxChunk = 5 * 1024 * 1024 - 1;
     const end = Math.min(requestedEnd, start + maxChunk, fileSize - 1);
 
     if (start >= fileSize || start > end) {
@@ -77,6 +83,13 @@ export async function GET(request: Request) {
       start,
       end,
     });
+    request.signal?.addEventListener(
+      "abort",
+      () => {
+        nodeStream.destroy();
+      },
+      { once: true }
+    );
     const webStream = Readable.toWeb(nodeStream) as ReadableStream;
 
     return new Response(webStream, {
@@ -90,6 +103,13 @@ export async function GET(request: Request) {
   }
 
   const nodeStream = fs.createReadStream(/*turbopackIgnore: true*/ filePath);
+  request.signal?.addEventListener(
+    "abort",
+    () => {
+      nodeStream.destroy();
+    },
+    { once: true }
+  );
   const webStream = Readable.toWeb(nodeStream) as ReadableStream;
 
   return new Response(webStream, {

@@ -19,8 +19,13 @@ import { ServiceIcon, IndustryIcon } from "@/components/ServiceIcon";
 import { ProjectCard } from "@/components/ProjectCard";
 import { EnquiryCtaBanner } from "@/components/EnquiryCtaBanner";
 import { HeroVideo } from "@/components/HeroVideo";
+import { createSignedHeroUrl } from "@/lib/mediaToken";
+
+export const dynamic = "force-dynamic";
 
 export default function HomePage() {
+  const desktopVideoUrl = createSignedHeroUrl("desktop");
+  const mobileVideoUrl = createSignedHeroUrl("mobile");
   const featuredProjects = PROJECTS.filter((p) => p.featured).slice(0, 3);
   const structuralServices = SERVICES.filter(
     (s) => s.division === "Structural & Industrial Engineering"
@@ -32,7 +37,7 @@ export default function HomePage() {
   return (
     <>
       {/* 1. FIRST SECTION — UNOBSTRUCTED FULL-SCREEN DRONE VIDEO ONLY */}
-      <HeroVideo />
+      <HeroVideo desktopUrl={desktopVideoUrl} mobileUrl={mobileVideoUrl} />
 
       {/* 2. SECOND SECTION — COMPANY INTRODUCTION (SEPARATE DEEP NAVY SECTION) */}
       <section className="border-t border-white/10 bg-[#0B1F3A] text-white">

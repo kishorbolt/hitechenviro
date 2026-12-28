@@ -1,118 +1,111 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 interface NetworkInformationLike {
   saveData?: boolean;
   effectiveType?: string;
 }
 
-export function HeroVideo() {
-  const containerRef = useRef<HTMLElement | null>(null);
-  const videoRef = useRef<HTMLVideoElement | null>(null);
+interface HeroVideoProps {
+  desktopUrl: string;
+  mobileUrl: string;
+}
 
-  const [streamUrl, setStreamUrl] = useState<string | null>(null);
+type ClientPlaybackMode = "desktop" | "mobile" | "off" | "ssr";
+
+function subscribeNoop() {
+  return () => {};
+}
+
+function getClientPlaybackMode(): ClientPlaybackMode {
+  if (typeof window === "undefined") return "ssr";
+
+  const prefersReducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  ).matches;
+  const navConn = (
+    navigator as Navigator & { connection?: NetworkInformationLike }
+  ).connection;
+  const saveData = Boolean(navConn?.saveData);
+  const verySlowNetwork =
+    navConn?.effectiveType === "slow-2g" || navConn?.effectiveType === "2g";
+
+  if (prefersReducedMotion || saveData || verySlowNetwork) {
+    return "off";
+  }
+
+  const isMobileViewport = window.matchMedia("(max-width: 767px)").matches;
+  const isConstrained3g = navConn?.effectiveType === "3g";
+  return isMobileViewport || isConstrained3g ? "mobile" : "desktop";
+}
+
+function getServerPlaybackMode(): ClientPlaybackMode {
+  return "ssr";
+}
+
+export function HeroVideo({ desktopUrl, mobileUrl }: HeroVideoProps) {
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const refreshedOnceRef = useRef(false);
+
+  const playbackMode = useSyncExternalStore(
+    subscribeNoop,
+    getClientPlaybackMode,
+    getServerPlaybackMode
+  );
+
+  const [overrideUrl, setOverrideUrl] = useState<string | null>(null);
   const [videoReady, setVideoReady] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
 
-  useEffect(() => {
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-    const navConn = (
-      navigator as Navigator & { connection?: NetworkInformationLike }
-    ).connection;
-    const saveData = Boolean(navConn?.saveData);
-    const verySlowNetwork =
-      navConn?.effectiveType === "slow-2g" || navConn?.effectiveType === "2g";
+  const activeSrc =
+    overrideUrl ??
+    (playbackMode === "mobile"
+      ? mobileUrl
+      : playbackMode === "desktop"
+      ? desktopUrl
+      : null);
 
-    // On reduced-motion, Data Saver, or ultra-slow 2G networks, stay on crisp poster
-    if (prefersReducedMotion || saveData || verySlowNetwork) {
-      return;
-    }
-
-    let cancelled = false;
-    const target = containerRef.current;
-
-    const requestSignedStream = async () => {
-      if (cancelled) return;
-      const isMobileViewport = window.matchMedia("(max-width: 767px)").matches;
-      const isConstrained3g = navConn?.effectiveType === "3g";
-      const variant = isMobileViewport || isConstrained3g ? "mobile" : "desktop";
-
-      try {
-        const res = await fetch(`/api/media/token?v=${variant}`, {
-          cache: "no-store",
-        });
-        if (!res.ok) throw new Error("Token fetch failed");
-        const data = (await res.json()) as { url?: string };
-        if (!cancelled && data.url) {
-          setStreamUrl(data.url);
-        }
-      } catch {
-        if (!cancelled) {
-          setVideoFailed(true);
-        }
-      }
-    };
-
-    const scheduleFetch = () => {
-      if ("requestIdleCallback" in window) {
-        window.requestIdleCallback(
-          () => {
-            void requestSignedStream();
-          },
-          { timeout: 800 }
-        );
-      } else {
-        setTimeout(() => {
-          void requestSignedStream();
-        }, 200);
-      }
-    };
-
-    if (!target || !("IntersectionObserver" in window)) {
-      scheduleFetch();
-      return () => {
-        cancelled = true;
-      };
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          scheduleFetch();
-          observer.disconnect();
-        }
-      },
-      { rootMargin: "120px", threshold: 0.05 }
-    );
-
-    observer.observe(target);
-    return () => {
-      cancelled = true;
-      observer.disconnect();
-    };
-  }, []);
-
+  // Start muted inline playback immediately once activeSrc is mounted
   useEffect(() => {
     const video = videoRef.current;
-    if (!streamUrl || !video || videoFailed) return;
+    if (!activeSrc || !video || videoFailed) return;
 
-    video.load();
+    video.muted = true;
+    video.defaultMuted = true;
     const playPromise = video.play();
     if (playPromise !== undefined) {
       playPromise.catch(() => {
-        // Autoplay blocked by browser policy; crisp factory poster remains visible
-        setVideoReady(false);
+        // Autoplay blocked by browser policy; high-quality poster remains visible
       });
     }
-  }, [streamUrl, videoFailed]);
+  }, [activeSrc, videoFailed]);
+
+  const handleVideoError = async () => {
+    if (!refreshedOnceRef.current && (playbackMode === "mobile" || playbackMode === "desktop")) {
+      refreshedOnceRef.current = true;
+      try {
+        const res = await fetch(`/api/media/token?v=${playbackMode}`, {
+          cache: "no-store",
+        });
+        if (res.ok) {
+          const data = (await res.json()) as { url?: string };
+          if (data.url) {
+            setOverrideUrl(data.url);
+            return;
+          }
+        }
+      } catch {
+        // Fall through to graceful poster fallback
+      }
+    }
+    setVideoFailed(true);
+    setVideoReady(false);
+  };
 
   return (
     <section
-      ref={containerRef}
       aria-label="Hitech Enviro Solutions Aerial Facility Video"
       onContextMenu={(e) => e.preventDefault()}
       onDragStart={(e) => e.preventDefault()}
@@ -129,35 +122,47 @@ export function HeroVideo() {
         className="pointer-events-none object-cover object-[52%_48%]"
       />
 
-      {/* Deferred Token-Signed Adaptive Video Stream (1080p Desktop / 720p Mobile) */}
-      {!videoFailed && (
+      {/* Complete Combined DJI Aerial Video (1080p Desktop / 720p Mobile, never both) */}
+      {!videoFailed && activeSrc && (
         <video
           ref={videoRef}
+          src={activeSrc}
           poster="/videos/hitech-aerial-poster.jpg"
-          preload="none"
+          preload="auto"
           controls={false}
           controlsList="nodownload noplaybackrate noremoteplayback"
           disablePictureInPicture
           disableRemotePlayback
           muted
+          autoPlay
           loop
           playsInline
-          autoPlay={Boolean(streamUrl)}
           draggable={false}
           onContextMenu={(e) => e.preventDefault()}
           onDragStart={(e) => e.preventDefault()}
-          onCanPlay={() => setVideoReady(true)}
-          onPlaying={() => setVideoReady(true)}
-          onError={() => {
-            setVideoFailed(true);
-            setVideoReady(false);
+          onLoadedData={() => setVideoReady(true)}
+          onCanPlay={() => {
+            setVideoReady(true);
+            const v = videoRef.current;
+            if (v && v.paused) {
+              v.play().catch(() => {});
+            }
           }}
-          className={`pointer-events-none absolute inset-0 h-full w-full object-cover object-[52%_48%] transition-opacity duration-700 ${
+          onPlaying={() => setVideoReady(true)}
+          onEnded={() => {
+            const v = videoRef.current;
+            if (v) {
+              v.currentTime = 0;
+              v.play().catch(() => {});
+            }
+          }}
+          onError={() => {
+            void handleVideoError();
+          }}
+          className={`pointer-events-none absolute inset-0 h-full w-full object-cover object-[52%_48%] transition-opacity duration-300 ${
             videoReady ? "opacity-100" : "opacity-0"
           }`}
-        >
-          {streamUrl && <source src={streamUrl} type="video/mp4" />}
-        </video>
+        />
       )}
 
       {/* Transparent Interaction Guard against video right-click & drag-save */}

@@ -15,7 +15,7 @@ function getSigningSecret(): string {
 
 export function createMediaToken(
   variant: VideoVariant,
-  ttlSeconds = 600
+  ttlSeconds = 7200
 ): { token: string; expiresAt: number } {
   const expiresAt = Math.floor(Date.now() / 1000) + ttlSeconds;
   const payload = `${variant}.${expiresAt}`;
@@ -27,6 +27,14 @@ export function createMediaToken(
     token: `${payload}.${sig}`,
     expiresAt,
   };
+}
+
+export function createSignedHeroUrl(
+  variant: VideoVariant,
+  ttlSeconds = 7200
+): string {
+  const { token } = createMediaToken(variant, ttlSeconds);
+  return `/api/media/hero?token=${encodeURIComponent(token)}`;
 }
 
 export function verifyMediaToken(

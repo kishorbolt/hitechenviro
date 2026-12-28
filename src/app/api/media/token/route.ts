@@ -11,7 +11,7 @@ export async function GET(request: Request) {
   const requested = searchParams.get("v");
   const variant: VideoVariant = requested === "mobile" ? "mobile" : "desktop";
 
-  const { token, expiresAt } = createMediaToken(variant, 600);
+  const { token, expiresAt } = createMediaToken(variant, 7200);
 
   return NextResponse.json(
     {
