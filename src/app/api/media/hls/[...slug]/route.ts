@@ -1,6 +1,5 @@
-import fs from "fs";
+import fs from "fs/promises";
 import path from "path";
-import { Readable } from "stream";
 import { verifyMediaToken } from "@/lib/mediaToken";
 
 export const runtime = "nodejs";
@@ -37,26 +36,28 @@ export async function GET(
     "X-Robots-Tag": "noindex, noarchive",
   };
 
-  // 1. Master adaptive playlist
+  // 1. Master adaptive playlist (ordered ascending: 480p -> 720p -> 1080p)
   if (slug.length === 1 && slug[0] === "master.m3u8") {
     const masterPlaylist = [
       "#EXTM3U",
       "#EXT-X-VERSION:3",
       "#EXT-X-INDEPENDENT-SEGMENTS",
+      '#EXT-X-STREAM-INF:BANDWIDTH=1150000,AVERAGE-BANDWIDTH=950000,RESOLUTION=854x480,CODECS="avc1.4d401e",FRAME-RATE=30.000',
+      `/api/media/hls/480p/index.m3u8?token=${encodedToken}`,
       '#EXT-X-STREAM-INF:BANDWIDTH=2400000,AVERAGE-BANDWIDTH=2000000,RESOLUTION=1280x720,CODECS="avc1.64001f",FRAME-RATE=30.000',
       `/api/media/hls/720p/index.m3u8?token=${encodedToken}`,
       '#EXT-X-STREAM-INF:BANDWIDTH=4800000,AVERAGE-BANDWIDTH=4200000,RESOLUTION=1920x1080,CODECS="avc1.640029",FRAME-RATE=30.000',
       `/api/media/hls/1080p/index.m3u8?token=${encodedToken}`,
-      '#EXT-X-STREAM-INF:BANDWIDTH=1150000,AVERAGE-BANDWIDTH=950000,RESOLUTION=854x480,CODECS="avc1.4d401e",FRAME-RATE=30.000',
-      `/api/media/hls/480p/index.m3u8?token=${encodedToken}`,
       "",
     ].join("\n");
 
-    return new Response(masterPlaylist, {
+    const body = Buffer.from(masterPlaylist, "utf8");
+    return new Response(body, {
       status: 200,
       headers: {
         ...securityHeaders,
         "Content-Type": "application/vnd.apple.mpegurl; charset=utf-8",
+        "Content-Length": String(body.byteLength),
         "Content-Disposition": "inline",
       },
     });
@@ -77,11 +78,13 @@ export async function GET(
       "index.m3u8"
     );
 
-    if (!fs.existsSync(/*turbopackIgnore: true*/ playlistPath)) {
+    let raw: string;
+    try {
+      raw = await fs.readFile(/*turbopackIgnore: true*/ playlistPath, "utf8");
+    } catch {
       return new Response("Playlist not found", { status: 404 });
     }
 
-    const raw = fs.readFileSync(/*turbopackIgnore: true*/ playlistPath, "utf8");
     const signed = raw
       .split(/\r?\n/)
       .map((line) => {
@@ -93,17 +96,19 @@ export async function GET(
       })
       .join("\n");
 
-    return new Response(signed, {
+    const body = Buffer.from(signed, "utf8");
+    return new Response(body, {
       status: 200,
       headers: {
         ...securityHeaders,
         "Content-Type": "application/vnd.apple.mpegurl; charset=utf-8",
+        "Content-Length": String(body.byteLength),
         "Content-Disposition": "inline",
       },
     });
   }
 
-  // 3. Individual 2-second MPEG-TS segment
+  // 3. Individual 2-second MPEG-TS segment with explicit Content-Length
   if (
     slug.length === 2 &&
     ALLOWED_QUALITIES.has(slug[0]) &&
@@ -119,27 +124,19 @@ export async function GET(
       segmentName
     );
 
-    if (!fs.existsSync(/*turbopackIgnore: true*/ segPath)) {
+    let segmentBytes: Buffer;
+    try {
+      segmentBytes = await fs.readFile(/*turbopackIgnore: true*/ segPath);
+    } catch {
       return new Response("Segment not found", { status: 404 });
     }
 
-    const stat = fs.statSync(/*turbopackIgnore: true*/ segPath);
-    const nodeStream = fs.createReadStream(/*turbopackIgnore: true*/ segPath);
-    request.signal?.addEventListener(
-      "abort",
-      () => {
-        nodeStream.destroy();
-      },
-      { once: true }
-    );
-    const webStream = Readable.toWeb(nodeStream) as ReadableStream;
-
-    return new Response(webStream, {
+    return new Response(new Uint8Array(segmentBytes), {
       status: 200,
       headers: {
         ...securityHeaders,
         "Content-Type": "video/mp2t",
-        "Content-Length": String(stat.size),
+        "Content-Length": String(segmentBytes.byteLength),
         "Content-Disposition": "inline",
       },
     });

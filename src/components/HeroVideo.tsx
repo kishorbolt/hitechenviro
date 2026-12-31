@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Hls from "hls.js";
 import { useEffect, useRef, useState } from "react";
 
 interface NetworkInformationLike {
@@ -9,49 +9,31 @@ interface NetworkInformationLike {
 }
 
 interface HeroVideoProps {
+  initialSrc: string;
   hlsUrl: string;
   desktopMp4Url: string;
   mobileMp4Url: string;
 }
 
 export function HeroVideo({
+  initialSrc,
   hlsUrl,
   desktopMp4Url,
   mobileMp4Url,
 }: HeroVideoProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
-  const [videoReady, setVideoReady] = useState(false);
-  const [videoFailed, setVideoFailed] = useState(false);
+  const [playbackFailed, setPlaybackFailed] = useState(false);
 
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
 
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-    const navConn = (
-      navigator as Navigator & { connection?: NetworkInformationLike }
-    ).connection;
-    const saveData = Boolean(navConn?.saveData);
-    const verySlowNetwork =
-      navConn?.effectiveType === "slow-2g" || navConn?.effectiveType === "2g";
-
-    // On reduced motion, Data Saver, or ultra-slow 2G networks, stay on crisp poster
-    if (prefersReducedMotion || saveData || verySlowNetwork) {
-      return;
-    }
-
     let cancelled = false;
-    let hlsInstance: { destroy: () => void } | null = null;
+    let hls: Hls | null = null;
+    let usingHls = initialSrc === hlsUrl;
+    let stallTimer: number | null = null;
     let mediaRecoveryAttempts = 0;
     let networkRecoveryAttempts = 0;
-    let switchedToMp4Fallback = false;
-
-    const isPhone = window.matchMedia("(max-width: 767px)").matches;
-    const isTabletOrSmaller = window.matchMedia("(max-width: 1023px)").matches;
-    const isConstrained3g = navConn?.effectiveType === "3g";
-    const mp4Fallback = isPhone || isConstrained3g ? mobileMp4Url : desktopMp4Url;
 
     video.muted = true;
     video.defaultMuted = true;
@@ -59,120 +41,138 @@ export function HeroVideo({
 
     const attemptPlay = () => {
       if (cancelled) return;
-      const p = video.play();
-      if (p !== undefined) {
-        p.catch(() => {
-          // Autoplay blocked by browser policy; crisp aerial poster remains visible
+      const playPromise = video.play();
+      if (playPromise !== undefined) {
+        playPromise.catch(() => {
+          // Autoplay blocked by strict browser policy
         });
       }
     };
 
-    const startMp4Fallback = () => {
-      if (cancelled || switchedToMp4Fallback) return;
-      switchedToMp4Fallback = true;
-      if (hlsInstance) {
-        hlsInstance.destroy();
-        hlsInstance = null;
-      }
-      video.src = mp4Fallback;
-      video.load();
+    // Ensure immediate playback if browser paused before hydration
+    if (video.paused && video.readyState >= 2) {
       attemptPlay();
-    };
+    } else if (video.paused) {
+      attemptPlay();
+    }
 
-    const initPlayback = async () => {
-      // 1. Prefer Hls.js (Chrome, Edge, Firefox, Android) for adaptive multi-bitrate streaming
-      try {
-        const { default: Hls } = await import("hls.js");
-        if (cancelled) return;
+    const navConn = (
+      navigator as Navigator & { connection?: NetworkInformationLike }
+    ).connection;
+    const isPhone = window.matchMedia("(max-width: 639px)").matches;
+    const isSlowNetwork =
+      Boolean(navConn?.saveData) ||
+      navConn?.effectiveType === "slow-2g" ||
+      navConn?.effectiveType === "2g" ||
+      navConn?.effectiveType === "3g";
 
-        if (Hls.isSupported()) {
-          const initialEstimate =
-            isPhone || isConstrained3g
-              ? 1_500_000
-              : isTabletOrSmaller
-              ? 2_400_000
-              : 4_500_000;
+    const activateAdaptiveHls = (resumeTime = 0) => {
+      if (cancelled || usingHls || !Hls.isSupported()) return;
+      usingHls = true;
 
-          const hls = new Hls({
-            enableWorker: true,
-            lowLatencyMode: false,
-            startLevel: -1,
-            capLevelToPlayerSize: true,
-            abrEwmaDefaultEstimate: initialEstimate,
-            maxBufferLength: 20,
-            maxMaxBufferLength: 40,
-            maxBufferSize: 32 * 1000 * 1000,
-            backBufferLength: 10,
-            manifestLoadingMaxRetry: 3,
-            levelLoadingMaxRetry: 3,
-            fragLoadingMaxRetry: 4,
-            xhrSetup: (xhr) => {
-              xhr.withCredentials = false;
-            },
-          });
+      if (stallTimer !== null) {
+        window.clearTimeout(stallTimer);
+        stallTimer = null;
+      }
 
-          hlsInstance = hls;
+      const instance = new Hls({
+        enableWorker: true,
+        lowLatencyMode: false,
+        startLevel: isPhone || isSlowNetwork ? 0 : 1,
+        capLevelToPlayerSize: isPhone,
+        startFragPrefetch: true,
+        abrEwmaDefaultEstimate:
+          isPhone || isSlowNetwork ? 950_000 : 3_200_000,
+        abrBandWidthFactor: 0.85,
+        abrBandWidthUpFactor: 0.7,
+        maxBufferLength: 16,
+        maxMaxBufferLength: 32,
+        maxBufferSize: 28 * 1000 * 1000,
+        backBufferLength: 10,
+        manifestLoadingMaxRetry: 3,
+        levelLoadingMaxRetry: 3,
+        fragLoadingMaxRetry: 4,
+      });
 
-          hls.on(Hls.Events.MANIFEST_PARSED, () => {
-            attemptPlay();
-          });
+      hls = instance;
 
-          hls.on(Hls.Events.ERROR, (_event, data) => {
-            if (!data.fatal || cancelled) return;
-
-            if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
-              if (networkRecoveryAttempts < 2) {
-                networkRecoveryAttempts += 1;
-                hls.startLoad();
-              } else {
-                startMp4Fallback();
-              }
-            } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
-              if (mediaRecoveryAttempts < 2) {
-                mediaRecoveryAttempts += 1;
-                hls.recoverMediaError();
-              } else {
-                startMp4Fallback();
-              }
-            } else {
-              startMp4Fallback();
-            }
-          });
-
-          hls.loadSource(hlsUrl);
-          hls.attachMedia(video);
-          return;
+      instance.on(Hls.Events.MANIFEST_PARSED, () => {
+        if (resumeTime > 0.2 && Number.isFinite(resumeTime)) {
+          video.currentTime = resumeTime;
         }
-      } catch {
-        // Fall through to native HLS / MP4 fallback
-      }
-
-      if (cancelled) return;
-
-      // 2. Native HLS (Safari macOS, iPhone, iPad)
-      if (video.canPlayType("application/vnd.apple.mpegurl")) {
-        video.src = hlsUrl;
-        video.load();
         attemptPlay();
-        return;
-      }
+      });
 
-      // 3. Optimized MP4 fallback
-      startMp4Fallback();
+      instance.on(Hls.Events.ERROR, (_event, data) => {
+        if (!data.fatal || cancelled) return;
+        if (data.type === Hls.ErrorTypes.NETWORK_ERROR && networkRecoveryAttempts < 2) {
+          networkRecoveryAttempts += 1;
+          instance.startLoad();
+        } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR && mediaRecoveryAttempts < 2) {
+          mediaRecoveryAttempts += 1;
+          instance.recoverMediaError();
+        } else {
+          instance.destroy();
+          hls = null;
+          setPlaybackFailed(true);
+        }
+      });
+
+      instance.loadSource(hlsUrl);
+      instance.attachMedia(video);
     };
 
-    void initPlayback();
+    // If user is on a slow mobile/3G connection, immediately switch to ABR HLS
+    // (480p -> 720p -> 1080p) so playback never freezes on single-bitrate MP4
+    if (isSlowNetwork && !usingHls && Hls.isSupported()) {
+      activateAdaptiveHls(video.currentTime || 0);
+    }
+
+    // Only switch to mobile MP4 on narrow phones if no metadata has buffered yet
+    if (
+      !usingHls &&
+      !isSlowNetwork &&
+      isPhone &&
+      initialSrc === desktopMp4Url &&
+      video.readyState === 0
+    ) {
+      video.src = mobileMp4Url;
+      attemptPlay();
+    }
+
+    const onWaiting = () => {
+      if (usingHls || stallTimer !== null || !Hls.isSupported()) return;
+      stallTimer = window.setTimeout(() => {
+        stallTimer = null;
+        if (!cancelled && video.readyState < 3) {
+          activateAdaptiveHls(video.currentTime || 0);
+        }
+      }, 2200);
+    };
+
+    const clearStallTimer = () => {
+      if (stallTimer !== null) {
+        window.clearTimeout(stallTimer);
+        stallTimer = null;
+      }
+    };
+
+    video.addEventListener("waiting", onWaiting);
+    video.addEventListener("playing", clearStallTimer);
+    video.addEventListener("canplaythrough", clearStallTimer);
 
     return () => {
       cancelled = true;
-      if (hlsInstance) {
-        hlsInstance.destroy();
-        hlsInstance = null;
+      clearStallTimer();
+      video.removeEventListener("waiting", onWaiting);
+      video.removeEventListener("playing", clearStallTimer);
+      video.removeEventListener("canplaythrough", clearStallTimer);
+      if (hls) {
+        hls.destroy();
+        hls = null;
       }
-      video.removeAttribute("src");
-      video.load();
     };
-  }, [hlsUrl, desktopMp4Url, mobileMp4Url]);
+  }, [initialSrc, hlsUrl, desktopMp4Url, mobileMp4Url]);
 
   return (
     <section
@@ -181,22 +181,10 @@ export function HeroVideo({
       onDragStart={(e) => e.preventDefault()}
       className="relative h-[54vh] min-h-[300px] max-h-[520px] w-full select-none overflow-hidden bg-[#071426] sm:h-[72vh] sm:max-h-[760px] lg:h-[calc(100vh-92px)] lg:min-h-[540px] lg:max-h-[880px]"
     >
-      {/* Immediate High-Resolution Aerial Poster (Zero Layout Shift & Graceful Fallback) */}
-      <Image
-        src="/videos/hitech-aerial-poster.jpg"
-        alt="Hitech Enviro Solutions — Aerial View of Industrial Manufacturing & Environmental Engineering Facility"
-        fill
-        priority
-        sizes="100vw"
-        draggable={false}
-        className="pointer-events-none object-cover object-[52%_48%]"
-      />
-
-      {/* Adaptive Combined DJI Aerial Video (1080p / 720p / 480p HLS + MP4 fallback) */}
-      {!videoFailed && (
+      {!playbackFailed && (
         <video
           ref={videoRef}
-          poster="/videos/hitech-aerial-poster.jpg"
+          src={initialSrc}
           preload="auto"
           controls={false}
           controlsList="nodownload noplaybackrate noremoteplayback"
@@ -209,8 +197,12 @@ export function HeroVideo({
           draggable={false}
           onContextMenu={(e) => e.preventDefault()}
           onDragStart={(e) => e.preventDefault()}
-          onLoadedData={() => setVideoReady(true)}
-          onPlaying={() => setVideoReady(true)}
+          onCanPlay={() => {
+            const v = videoRef.current;
+            if (v && v.paused) {
+              v.play().catch(() => {});
+            }
+          }}
           onEnded={() => {
             const v = videoRef.current;
             if (v) {
@@ -219,12 +211,9 @@ export function HeroVideo({
             }
           }}
           onError={() => {
-            setVideoFailed(true);
-            setVideoReady(false);
+            setPlaybackFailed(true);
           }}
-          className={`pointer-events-none absolute inset-0 h-full w-full object-cover object-[52%_48%] transition-opacity duration-200 ${
-            videoReady ? "opacity-100" : "opacity-0"
-          }`}
+          className="pointer-events-none h-full w-full object-cover object-[52%_48%]"
         />
       )}
 

@@ -1,4 +1,5 @@
 import fs from "fs";
+import fsPromises from "fs/promises";
 import path from "path";
 import { Readable } from "stream";
 import { verifyMediaToken } from "@/lib/mediaToken";
@@ -35,11 +36,13 @@ export async function GET(request: Request) {
     fileName
   );
 
-  if (!fs.existsSync(/*turbopackIgnore: true*/ filePath)) {
+  let stat;
+  try {
+    stat = await fsPromises.stat(/*turbopackIgnore: true*/ filePath);
+  } catch {
     return new Response("Media not found", { status: 404 });
   }
 
-  const stat = fs.statSync(/*turbopackIgnore: true*/ filePath);
   const fileSize = stat.size;
   const rangeHeader = request.headers.get("range");
 
@@ -52,6 +55,10 @@ export async function GET(request: Request) {
     "X-Robots-Tag": "noindex, noarchive",
   };
 
+  let start = 0;
+  let requestedEnd = fileSize - 1;
+  let status = 200;
+
   if (rangeHeader) {
     const match = /^bytes=(\d+)-(\d*)$/.exec(rangeHeader.trim());
     if (!match) {
@@ -63,13 +70,11 @@ export async function GET(request: Request) {
       });
     }
 
-    const start = Number(match[1]);
-    const requestedEnd = match[2] ? Number(match[2]) : fileSize - 1;
-    // Keep chunks under 3.5 MB so Vercel Serverless 4.5 MB response limit is never hit
-    const maxChunk = Math.floor(3.5 * 1024 * 1024) - 1;
-    const end = Math.min(requestedEnd, start + maxChunk, fileSize - 1);
+    start = Number(match[1]);
+    requestedEnd = match[2] ? Number(match[2]) : fileSize - 1;
+    status = 206;
 
-    if (start >= fileSize || start > end) {
+    if (start >= fileSize || start > requestedEnd) {
       return new Response("Range Not Satisfiable", {
         status: 416,
         headers: {
@@ -77,32 +82,25 @@ export async function GET(request: Request) {
         },
       });
     }
-
-    const chunkSize = end - start + 1;
-    const nodeStream = fs.createReadStream(/*turbopackIgnore: true*/ filePath, {
-      start,
-      end,
-    });
-    request.signal?.addEventListener(
-      "abort",
-      () => {
-        nodeStream.destroy();
-      },
-      { once: true }
-    );
-    const webStream = Readable.toWeb(nodeStream) as ReadableStream;
-
-    return new Response(webStream, {
-      status: 206,
-      headers: {
-        ...commonHeaders,
-        "Content-Range": `bytes ${start}-${end}/${fileSize}`,
-        "Content-Length": String(chunkSize),
-      },
-    });
+  } else if (fileSize > 3.5 * 1024 * 1024) {
+    status = 206;
   }
 
-  const nodeStream = fs.createReadStream(/*turbopackIgnore: true*/ filePath);
+  // Use a fast 1.5 MB initial chunk at byte 0 for rapid first-frame delivery,
+  // and up to 3.5 MB for subsequent chunks (always under Vercel 4.5 MB limit).
+  const chunkLimit =
+    start === 0
+      ? Math.floor(1.5 * 1024 * 1024)
+      : Math.floor(3.5 * 1024 * 1024);
+  const end = Math.min(requestedEnd, start + chunkLimit - 1, fileSize - 1);
+  const chunkSize = end - start + 1;
+
+  const nodeStream = fs.createReadStream(/*turbopackIgnore: true*/ filePath, {
+    start,
+    end,
+    highWaterMark: 128 * 1024,
+  });
+
   request.signal?.addEventListener(
     "abort",
     () => {
@@ -110,13 +108,17 @@ export async function GET(request: Request) {
     },
     { once: true }
   );
+
   const webStream = Readable.toWeb(nodeStream) as ReadableStream;
 
   return new Response(webStream, {
-    status: 200,
+    status,
     headers: {
       ...commonHeaders,
-      "Content-Length": String(fileSize),
+      ...(status === 206
+        ? { "Content-Range": `bytes ${start}-${end}/${fileSize}` }
+        : {}),
+      "Content-Length": String(chunkSize),
     },
   });
 }

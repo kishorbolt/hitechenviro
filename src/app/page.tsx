@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { headers } from "next/headers";
 import {
   ArrowRight,
   CheckCircle2,
@@ -23,10 +24,22 @@ import { createSignedHeroUrl, createSignedHlsUrl } from "@/lib/mediaToken";
 
 export const dynamic = "force-dynamic";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const reqHeaders = await headers();
+  const ua = reqHeaders.get("user-agent") ?? "";
+  const isSafariNative =
+    /Safari/i.test(ua) && !/Chrome|Chromium|Edg|OPR|Android/i.test(ua);
+  const isMobileUa = /iPhone|iPod|Android.*Mobile|Mobile Safari/i.test(ua);
+
   const hlsUrl = createSignedHlsUrl();
   const desktopVideoUrl = createSignedHeroUrl("desktop");
   const mobileVideoUrl = createSignedHeroUrl("mobile");
+  const initialSrc = isSafariNative
+    ? hlsUrl
+    : isMobileUa
+    ? mobileVideoUrl
+    : desktopVideoUrl;
+
   const featuredProjects = PROJECTS.filter((p) => p.featured).slice(0, 3);
   const structuralServices = SERVICES.filter(
     (s) => s.division === "Structural & Industrial Engineering"
@@ -37,8 +50,10 @@ export default function HomePage() {
 
   return (
     <>
+      <link rel="preload" as="video" href={initialSrc} />
       {/* 1. FIRST SECTION — UNOBSTRUCTED FULL-SCREEN DRONE VIDEO ONLY */}
       <HeroVideo
+        initialSrc={initialSrc}
         hlsUrl={hlsUrl}
         desktopMp4Url={desktopVideoUrl}
         mobileMp4Url={mobileVideoUrl}
