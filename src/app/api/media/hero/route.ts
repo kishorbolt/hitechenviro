@@ -65,8 +65,8 @@ export async function GET(request: Request) {
 
     const start = Number(match[1]);
     const requestedEnd = match[2] ? Number(match[2]) : fileSize - 1;
-    // Stream up to 5 MB per range chunk for smooth uninterrupted playback & seeking
-    const maxChunk = 5 * 1024 * 1024 - 1;
+    // Keep chunks under 3.5 MB so Vercel Serverless 4.5 MB response limit is never hit
+    const maxChunk = Math.floor(3.5 * 1024 * 1024) - 1;
     const end = Math.min(requestedEnd, start + maxChunk, fileSize - 1);
 
     if (start >= fileSize || start > end) {

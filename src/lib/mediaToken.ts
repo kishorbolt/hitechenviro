@@ -1,6 +1,6 @@
 import crypto from "crypto";
 
-export type VideoVariant = "desktop" | "mobile";
+export type VideoVariant = "desktop" | "mobile" | "hls";
 
 const PROCESS_FALLBACK_SECRET = crypto
   .createHash("sha256")
@@ -30,11 +30,16 @@ export function createMediaToken(
 }
 
 export function createSignedHeroUrl(
-  variant: VideoVariant,
+  variant: "desktop" | "mobile",
   ttlSeconds = 7200
 ): string {
   const { token } = createMediaToken(variant, ttlSeconds);
   return `/api/media/hero?token=${encodeURIComponent(token)}`;
+}
+
+export function createSignedHlsUrl(ttlSeconds = 7200): string {
+  const { token } = createMediaToken("hls", ttlSeconds);
+  return `/api/media/hls/master.m3u8?token=${encodeURIComponent(token)}`;
 }
 
 export function verifyMediaToken(
@@ -45,7 +50,11 @@ export function verifyMediaToken(
   if (parts.length !== 3) return { valid: false };
 
   const [variantRaw, expRaw, sig] = parts;
-  if (variantRaw !== "desktop" && variantRaw !== "mobile") {
+  if (
+    variantRaw !== "desktop" &&
+    variantRaw !== "mobile" &&
+    variantRaw !== "hls"
+  ) {
     return { valid: false };
   }
 

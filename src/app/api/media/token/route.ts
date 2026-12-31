@@ -9,13 +9,24 @@ export async function GET(request: Request) {
 
   const { searchParams } = new URL(request.url);
   const requested = searchParams.get("v");
-  const variant: VideoVariant = requested === "mobile" ? "mobile" : "desktop";
+  const variant: VideoVariant =
+    requested === "mobile"
+      ? "mobile"
+      : requested === "hls"
+      ? "hls"
+      : "desktop";
 
   const { token, expiresAt } = createMediaToken(variant, 7200);
+  const encoded = encodeURIComponent(token);
+
+  const url =
+    variant === "hls"
+      ? `/api/media/hls/master.m3u8?token=${encoded}`
+      : `/api/media/hero?token=${encoded}`;
 
   return NextResponse.json(
     {
-      url: `/api/media/hero?token=${encodeURIComponent(token)}`,
+      url,
       expiresAt,
       variant,
     },

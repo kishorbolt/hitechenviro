@@ -19,11 +19,12 @@ import { ServiceIcon, IndustryIcon } from "@/components/ServiceIcon";
 import { ProjectCard } from "@/components/ProjectCard";
 import { EnquiryCtaBanner } from "@/components/EnquiryCtaBanner";
 import { HeroVideo } from "@/components/HeroVideo";
-import { createSignedHeroUrl } from "@/lib/mediaToken";
+import { createSignedHeroUrl, createSignedHlsUrl } from "@/lib/mediaToken";
 
 export const dynamic = "force-dynamic";
 
 export default function HomePage() {
+  const hlsUrl = createSignedHlsUrl();
   const desktopVideoUrl = createSignedHeroUrl("desktop");
   const mobileVideoUrl = createSignedHeroUrl("mobile");
   const featuredProjects = PROJECTS.filter((p) => p.featured).slice(0, 3);
@@ -37,7 +38,11 @@ export default function HomePage() {
   return (
     <>
       {/* 1. FIRST SECTION — UNOBSTRUCTED FULL-SCREEN DRONE VIDEO ONLY */}
-      <HeroVideo desktopUrl={desktopVideoUrl} mobileUrl={mobileVideoUrl} />
+      <HeroVideo
+        hlsUrl={hlsUrl}
+        desktopMp4Url={desktopVideoUrl}
+        mobileMp4Url={mobileVideoUrl}
+      />
 
       {/* 2. SECOND SECTION — COMPANY INTRODUCTION (SEPARATE DEEP NAVY SECTION) */}
       <section className="border-t border-white/10 bg-[#0B1F3A] text-white">
