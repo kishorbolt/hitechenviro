@@ -5,7 +5,7 @@ export type VideoVariant = "desktop" | "mobile" | "hls";
 const PROCESS_FALLBACK_SECRET = crypto
   .createHash("sha256")
   .update(
-    `${process.cwd()}|hitech-enviro-media-stream-v1|${process.env.HOSTNAME ?? "local"}`
+    `hitech-enviro-solutions|media-signing-key-v2|${process.env.VERCEL_PROJECT_ID ?? "local"}`
   )
   .digest("hex");
 

@@ -7,9 +7,9 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/": ["./private-media/hls/**/*.m3u8"],
     "/api/media/hero": ["./private-media/videos/*.mp4"],
-    "/api/media/hls/[...slug]": [
+    "/api/media/hls/**": [
       "./private-media/hls/**/*.m3u8",
-      "./private-media/hls/**/*.ts",
+      "./private-media/hls/**/*.seg",
     ],
   },
 };

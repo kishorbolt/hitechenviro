@@ -315,7 +315,21 @@ export function HeroVideo({ bundle, isSafariNative }: HeroVideoProps) {
       });
 
       instance.on(Hls.Events.ERROR, (_event, data) => {
-        if (!data.fatal || cancelled) return;
+        if (cancelled) return;
+
+        // If a segment returns HTTP 404/403/500, switch immediately to MP4 fallback
+        // instead of stalling on repeated retries.
+        const httpCode = data.response?.code;
+        if (
+          data.type === Hls.ErrorTypes.NETWORK_ERROR &&
+          typeof httpCode === "number" &&
+          httpCode >= 400
+        ) {
+          startMp4Fallback();
+          return;
+        }
+
+        if (!data.fatal) return;
 
         if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
           if (networkRecoveryAttempts < 2) {

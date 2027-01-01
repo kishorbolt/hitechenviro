@@ -5,7 +5,7 @@ import { verifyMediaToken } from "@/lib/mediaToken";
 export const runtime = "nodejs";
 
 const ALLOWED_QUALITIES = new Set(["1080p", "720p", "480p"]);
-const SEGMENT_PATTERN = /^seg_\d{3}\.ts$/;
+const SEGMENT_PATTERN = /^seg_\d{3}\.seg$/;
 
 export async function GET(
   request: Request,
@@ -42,11 +42,11 @@ export async function GET(
       "#EXTM3U",
       "#EXT-X-VERSION:3",
       "#EXT-X-INDEPENDENT-SEGMENTS",
-      '#EXT-X-STREAM-INF:BANDWIDTH=1150000,AVERAGE-BANDWIDTH=950000,RESOLUTION=854x480,CODECS="avc1.4d401e",FRAME-RATE=30.000',
+      '#EXT-X-STREAM-INF:BANDWIDTH=1050000,AVERAGE-BANDWIDTH=850000,RESOLUTION=854x480,CODECS="avc1.4d401e",FRAME-RATE=30.000',
       `/api/media/hls/480p/index.m3u8?token=${encodedToken}`,
-      '#EXT-X-STREAM-INF:BANDWIDTH=2400000,AVERAGE-BANDWIDTH=2000000,RESOLUTION=1280x720,CODECS="avc1.64001f",FRAME-RATE=30.000',
+      '#EXT-X-STREAM-INF:BANDWIDTH=2200000,AVERAGE-BANDWIDTH=1800000,RESOLUTION=1280x720,CODECS="avc1.64001f",FRAME-RATE=30.000',
       `/api/media/hls/720p/index.m3u8?token=${encodedToken}`,
-      '#EXT-X-STREAM-INF:BANDWIDTH=4800000,AVERAGE-BANDWIDTH=4200000,RESOLUTION=1920x1080,CODECS="avc1.640029",FRAME-RATE=30.000',
+      '#EXT-X-STREAM-INF:BANDWIDTH=4000000,AVERAGE-BANDWIDTH=3400000,RESOLUTION=1920x1080,CODECS="avc1.640029",FRAME-RATE=30.000',
       `/api/media/hls/1080p/index.m3u8?token=${encodedToken}`,
       "",
     ].join("\n");
@@ -108,7 +108,7 @@ export async function GET(
     });
   }
 
-  // 3. Individual 2-second MPEG-TS segment with explicit Content-Length
+  // 3. Individual 2-second MPEG-TS segment (.seg extension for Vercel NFT tracing)
   if (
     slug.length === 2 &&
     ALLOWED_QUALITIES.has(slug[0]) &&
