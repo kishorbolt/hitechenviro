@@ -284,22 +284,6 @@ export function Footer() {
               9488793023
             </a>
           </span>
-
-          <span className="hidden text-slate-600 sm:inline" aria-hidden="true">
-            &bull;
-          </span>
-
-          <span>
-            Website:{" "}
-            <a
-              href="https://www.piyroware.com/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-emerald-400 transition-colors hover:text-emerald-300 hover:underline"
-            >
-              https://www.piyroware.com/
-            </a>
-          </span>
         </div>
       </div>
     </footer>
