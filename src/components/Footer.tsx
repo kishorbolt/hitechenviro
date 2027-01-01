@@ -241,6 +241,66 @@ export function Footer() {
             Tamil Nadu, India
           </p>
         </div>
+
+        {/* Developer Credit */}
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 border-t border-white/10 pt-5 text-center text-xs text-slate-400">
+          <div className="inline-flex items-center gap-2">
+            <span>Designed and Developed by</span>
+            <a
+              href="https://www.piyroware.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="PIYROWARE Website"
+              className="inline-flex h-[38px] w-[38px] shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/25 bg-[#F2F2F2] p-0.5 shadow-xs transition-colors hover:border-emerald-400"
+            >
+              <Image
+                src="/piyrowarelogo.jpeg"
+                alt="PIYROWARE Logo"
+                width={944}
+                height={824}
+                className="h-full w-full rounded-full object-contain"
+              />
+            </a>
+            <a
+              href="https://www.piyroware.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold tracking-wide text-white transition-colors hover:text-emerald-400"
+            >
+              PIYROWARE
+            </a>
+          </div>
+
+          <span className="hidden text-slate-600 sm:inline" aria-hidden="true">
+            &bull;
+          </span>
+
+          <span>
+            Contact Developer Team:{" "}
+            <a
+              href="tel:9488793023"
+              className="font-medium text-slate-200 transition-colors hover:text-emerald-400"
+            >
+              9488793023
+            </a>
+          </span>
+
+          <span className="hidden text-slate-600 sm:inline" aria-hidden="true">
+            &bull;
+          </span>
+
+          <span>
+            Website:{" "}
+            <a
+              href="https://www.piyroware.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-emerald-400 transition-colors hover:text-emerald-300 hover:underline"
+            >
+              https://www.piyroware.com/
+            </a>
+          </span>
+        </div>
       </div>
     </footer>
   );
