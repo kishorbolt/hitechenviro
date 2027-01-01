@@ -18,11 +18,13 @@ interface NetworkInformationLike {
 
 declare global {
   interface Window {
-    __hitechSeg0?: {
-      url: string;
-      startMs: number;
-      promise: Promise<{ buf: ArrayBuffer; res: Response } | null>;
-    };
+    __hitechSegs?: Record<
+      string,
+      {
+        startMs: number;
+        promise: Promise<{ buf: ArrayBuffer; res: Response } | null>;
+      }
+    >;
   }
 }
 
@@ -145,10 +147,14 @@ function createPrefetchAwareFragLoader(): FragmentLoaderConstructor {
       callbacks: LoaderCallbacks<FragmentLoaderContext>
     ) {
       this.aborted = false;
-      const prefetched =
-        typeof window !== "undefined" ? window.__hitechSeg0 : undefined;
+      const segMap =
+        typeof window !== "undefined" ? window.__hitechSegs : undefined;
+      const matchedKey = segMap
+        ? Object.keys(segMap).find((k) => context.url.endsWith(k))
+        : undefined;
+      const prefetched = matchedKey && segMap ? segMap[matchedKey] : undefined;
 
-      if (prefetched && context.url.endsWith(prefetched.url)) {
+      if (prefetched && matchedKey) {
         const stats = this.stats;
         if (this.destroyed || !stats) {
           return;
@@ -168,8 +174,8 @@ function createPrefetchAwareFragLoader(): FragmentLoaderConstructor {
             }
             if (result && result.buf.byteLength > 0) {
               // Clear once consumed by an active, non-aborted loader
-              if (window.__hitechSeg0 === prefetched) {
-                window.__hitechSeg0 = undefined;
+              if (segMap && segMap[matchedKey] === prefetched) {
+                delete segMap[matchedKey];
               }
               const tEnd = performance.now();
               activeStats.aborted = false;

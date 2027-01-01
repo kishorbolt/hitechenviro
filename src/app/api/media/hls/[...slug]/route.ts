@@ -31,7 +31,7 @@ export async function GET(
   const encodedToken = encodeURIComponent(token);
 
   const securityHeaders = {
-    "Cache-Control": "private, max-age=3600",
+    "Cache-Control": "public, max-age=3600, s-maxage=3600",
     "X-Content-Type-Options": "nosniff",
     "X-Robots-Tag": "noindex, noarchive",
   };

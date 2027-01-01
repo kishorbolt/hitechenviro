@@ -32,14 +32,14 @@ export default async function HomePage() {
 
   const hlsBundle = buildSignedHlsBundle();
 
-  // Inline early prefetch starts seg_000.ts immediately at HTML parse time
-  // before React / hls.js bundles finish hydrating, with zero duplicate fetches.
+  // Inline early prefetch starts seg_000 & seg_001 immediately at HTML parse time
+  // (4s of buffered footage) before React / hls.js bundles finish hydrating.
   const prefetchScript = !isSafariNative
-    ? `(function(){try{var c=navigator.connection;if(c&&(c.saveData||c.effectiveType==="2g"||c.effectiveType==="slow-2g"))return;var m=window.matchMedia("(max-width:767px)").matches||(c&&c.effectiveType==="3g");var u=m?${JSON.stringify(
-        hlsBundle.mobileInitialSegUrl
+    ? `(function(){try{var c=navigator.connection;if(c&&(c.saveData||c.effectiveType==="2g"||c.effectiveType==="slow-2g"))return;var m=window.matchMedia("(max-width:767px)").matches||(c&&c.effectiveType==="3g");var urls=m?${JSON.stringify(
+        hlsBundle.mobileInitialSegUrls
       )}:${JSON.stringify(
-        hlsBundle.desktopInitialSegUrl
-      )};window.__hitechSeg0={url:u,startMs:performance.now(),promise:fetch(u,{credentials:"same-origin"}).then(function(r){return r.ok?r.arrayBuffer().then(function(b){return{buf:b,res:r};}):null;}).catch(function(){return null;})};}catch(e){}})();`
+        hlsBundle.desktopInitialSegUrls
+      )};window.__hitechSegs={};urls.forEach(function(u){window.__hitechSegs[u]={startMs:performance.now(),promise:fetch(u,{credentials:"same-origin"}).then(function(r){return r.ok?r.arrayBuffer().then(function(b){return{buf:b,res:r};}):null;}).catch(function(){return null;})};});}catch(e){}})();`
     : null;
 
   const featuredProjects = PROJECTS.filter((p) => p.featured).slice(0, 3);

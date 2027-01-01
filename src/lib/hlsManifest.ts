@@ -8,8 +8,8 @@ export interface HlsBundle {
   masterUrl: string;
   masterPlaylist: string;
   variantPlaylists: Record<HlsQuality, string>;
-  desktopInitialSegUrl: string;
-  mobileInitialSegUrl: string;
+  desktopInitialSegUrls: [string, string];
+  mobileInitialSegUrls: [string, string];
   desktopMp4Url: string;
   mobileMp4Url: string;
 }
@@ -77,8 +77,14 @@ export function buildSignedHlsBundle(): HlsBundle {
     masterUrl: `/api/media/hls/master.m3u8?token=${encHls}`,
     masterPlaylist,
     variantPlaylists,
-    desktopInitialSegUrl: `/api/media/hls/720p/seg_000.seg?token=${encHls}`,
-    mobileInitialSegUrl: `/api/media/hls/480p/seg_000.seg?token=${encHls}`,
+    desktopInitialSegUrls: [
+      `/api/media/hls/720p/seg_000.seg?token=${encHls}`,
+      `/api/media/hls/720p/seg_001.seg?token=${encHls}`,
+    ],
+    mobileInitialSegUrls: [
+      `/api/media/hls/480p/seg_000.seg?token=${encHls}`,
+      `/api/media/hls/480p/seg_001.seg?token=${encHls}`,
+    ],
     desktopMp4Url: `/api/media/hero?token=${encodeURIComponent(desktopToken)}`,
     mobileMp4Url: `/api/media/hero?token=${encodeURIComponent(mobileToken)}`,
   };

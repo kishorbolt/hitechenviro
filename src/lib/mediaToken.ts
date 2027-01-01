@@ -15,9 +15,13 @@ function getSigningSecret(): string {
 
 export function createMediaToken(
   variant: VideoVariant,
-  ttlSeconds = 7200
+  ttlSeconds = 14400
 ): { token: string; expiresAt: number } {
-  const expiresAt = Math.floor(Date.now() / 1000) + ttlSeconds;
+  const now = Math.floor(Date.now() / 1000);
+  // Bucket expiry to 1-hour windows so valid signed segment URLs can cache
+  // cleanly on Vercel's edge CDN near the visitor instead of hitting origin every request.
+  const bucketedNow = Math.ceil(now / 3600) * 3600;
+  const expiresAt = bucketedNow + ttlSeconds;
   const payload = `${variant}.${expiresAt}`;
   const sig = crypto
     .createHmac("sha256", getSigningSecret())
