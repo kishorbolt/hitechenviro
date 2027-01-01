@@ -15,12 +15,30 @@ import { COMPANY } from "@/data/company";
 import { PageHero } from "@/components/PageHero";
 import { Reveal } from "@/components/Reveal";
 import { EnquiryCtaBanner } from "@/components/EnquiryCtaBanner";
+import { absoluteUrl } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "About Us",
   description:
-    "Learn about Hitech Enviro Solutions — an ISO 9001:2015 Certified engineering company in Vellore District, Tamil Nadu specializing in PEB, structural steel fabrication, and water & wastewater treatment.",
+    "Learn about Hitech Enviro Solutions (Hitech Engineering and Enviro Solutions Private Limited) — an ISO 9001:2015 Certified engineering company in Pernambut, Vellore District, Tamil Nadu specializing in PEB, structural steel fabrication, and ETP/STP/ZLD systems.",
   alternates: { canonical: "/about" },
+  openGraph: {
+    type: "website",
+    locale: "en_IN",
+    url: absoluteUrl("/about"),
+    siteName: COMPANY.name,
+    title: `About Us | ${COMPANY.name}`,
+    description:
+      "ISO 9001:2015 Certified industrial engineering partner in Vellore District, Tamil Nadu specializing in steel fabrication, PEB, cladding, and water treatment.",
+    images: [
+      {
+        url: COMPANY.assets.homepageHero,
+        width: COMPANY.assets.homepageHeroWidth,
+        height: COMPANY.assets.homepageHeroHeight,
+        alt: "Hitech Enviro Solutions ISO 9001:2015 Certified Facility in Pernambut, Vellore District",
+      },
+    ],
+  },
 };
 
 export default function AboutPage() {
@@ -31,6 +49,7 @@ export default function AboutPage() {
         title="Engineering Excellence & Environmental Responsibility"
         description="An ISO 9001:2015 Certified industrial engineering partner delivering heavy structural steel fabrication, Pre-Engineered Buildings, and sustainable water treatment systems across India."
         breadcrumbLabel="About Us"
+        breadcrumbPath="/about"
       />
 
       {/* Company Introduction & Facility Overview */}
@@ -48,9 +67,12 @@ export default function AboutPage() {
               <p className="mt-4 text-base leading-relaxed text-slate-600">
                 Operating from our manufacturing and engineering facility in
                 Pernambut Taluk, Vellore District, Tamil Nadu,{" "}
-                <strong className="text-[#0B1F3A]">{COMPANY.name}</strong>{" "}
-                serves industrial, commercial, and infrastructure clients across
-                India.
+                <strong className="text-[#0B1F3A]">{COMPANY.name}</strong> (
+                <span className="font-medium text-[#0B1F3A]">
+                  {COMPANY.legalName}
+                </span>
+                ) serves industrial, commercial, and infrastructure clients
+                across India.
               </p>
               <p className="mt-3 text-base leading-relaxed text-slate-600">
                 Our dual-division model integrates structural steel fabrication,
@@ -82,9 +104,9 @@ export default function AboutPage() {
               <div className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-md">
                 <Image
                   src={COMPANY.assets.homepageHero}
-                  alt="Hitech Enviro Solutions ISO 9001:2015 Certified Facility"
-                  width={1200}
-                  height={900}
+                  alt="Hitech Enviro Solutions (Hitech Engineering and Enviro Solutions Private Limited) ISO 9001:2015 Certified Manufacturing Facility in Pernambut, Vellore"
+                  width={COMPANY.assets.homepageHeroWidth}
+                  height={COMPANY.assets.homepageHeroHeight}
                   className="h-auto w-full object-contain"
                 />
                 <div className="border-t border-slate-200 bg-slate-50 px-5 py-3 text-xs text-slate-600">

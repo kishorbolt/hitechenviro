@@ -1,11 +1,15 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
+import { buildBreadcrumbSchema, type BreadcrumbItem } from "@/lib/seo";
+import { JsonLd } from "./StructuredData";
 
 interface PageHeroProps {
   eyebrow: string;
   title: string;
   description: string;
   breadcrumbLabel: string;
+  breadcrumbPath?: string;
+  breadcrumbs?: BreadcrumbItem[];
 }
 
 export function PageHero({
@@ -13,19 +17,47 @@ export function PageHero({
   title,
   description,
   breadcrumbLabel,
+  breadcrumbPath,
+  breadcrumbs,
 }: PageHeroProps) {
+  const trail: BreadcrumbItem[] = breadcrumbs ?? [
+    { name: "Home", path: "/" },
+    ...(breadcrumbPath
+      ? [{ name: breadcrumbLabel, path: breadcrumbPath }]
+      : []),
+  ];
+
   return (
     <section className="relative overflow-hidden bg-[#0B1F3A] text-white">
+      {trail.length > 1 && <JsonLd data={buildBreadcrumbSchema(trail)} />}
       <div className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-18 lg:px-8">
         <nav
           aria-label="Breadcrumb"
-          className="mb-5 flex items-center gap-1.5 text-xs font-medium text-slate-300"
+          className="mb-5 flex flex-wrap items-center gap-1.5 text-xs font-medium text-slate-300"
         >
-          <Link href="/" className="hover:text-emerald-400 transition-colors">
-            Home
-          </Link>
-          <ChevronRight className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
-          <span className="text-emerald-400">{breadcrumbLabel}</span>
+          {trail.map((item, idx) => {
+            const isLast = idx === trail.length - 1;
+            return (
+              <span key={item.path} className="inline-flex items-center gap-1.5">
+                {idx > 0 && (
+                  <ChevronRight
+                    className="h-3.5 w-3.5 text-slate-500"
+                    aria-hidden="true"
+                  />
+                )}
+                {isLast ? (
+                  <span className="text-emerald-400">{item.name}</span>
+                ) : (
+                  <Link
+                    href={item.path}
+                    className="hover:text-emerald-400 transition-colors"
+                  >
+                    {item.name}
+                  </Link>
+                )}
+              </span>
+            );
+          })}
         </nav>
 
         <div className="max-w-3xl">

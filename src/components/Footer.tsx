@@ -17,16 +17,17 @@ export function Footer() {
             >
               <Image
                 src={COMPANY.assets.logo}
-                alt="Hitech Enviro Solutions — ISO 9001:2015 Certified"
+                alt="Hitech Enviro Solutions — Hitech Engineering and Enviro Solutions Private Limited"
                 width={180}
-                height={108}
+                height={107}
                 className="h-14 w-auto object-contain"
               />
             </Link>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-slate-300">
-              Industrial engineering, Pre-Engineered Buildings (PEB), heavy
-              structural steel fabrication, cladding &amp; glazing, and turnkey
-              water &amp; wastewater treatment systems across India.
+              <strong className="text-white">{COMPANY.legalName}</strong>{" "}
+              delivering Pre-Engineered Buildings (PEB), heavy structural steel
+              fabrication, cladding &amp; glazing, and turnkey ETP/STP/ZLD water
+              treatment systems across Vellore, Ambur, Pernambut &amp; India.
             </p>
             <div className="mt-5 inline-flex items-center gap-2 rounded border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-300">
               <ShieldCheck className="h-4 w-4 text-emerald-400" aria-hidden="true" />
@@ -34,7 +35,7 @@ export function Footer() {
             </div>
           </div>
 
-          {/* Quick Links */}
+          {/* Quick Links & Regional Coverage */}
           <div className="lg:col-span-2">
             <h3 className="text-xs font-bold uppercase tracking-[0.16em] text-white">
               Corporate
@@ -78,15 +79,15 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* Services Links */}
+          {/* Services & Regional Links */}
           <div className="lg:col-span-3">
             <h3 className="text-xs font-bold uppercase tracking-[0.16em] text-white">
-              Engineering Divisions
+              Services &amp; Regional Hubs
             </h3>
-            <ul className="mt-4 space-y-2.5 text-sm">
+            <ul className="mt-4 space-y-2 text-sm">
               <li>
                 <Link
-                  href="/services#peb"
+                  href="/services/pre-engineered-buildings"
                   className="hover:text-emerald-400 transition-colors"
                 >
                   Pre-Engineered Buildings (PEB)
@@ -94,42 +95,66 @@ export function Footer() {
               </li>
               <li>
                 <Link
-                  href="/services#structural-steel"
+                  href="/services/heavy-industrial-fabrication"
                   className="hover:text-emerald-400 transition-colors"
                 >
-                  Structural Steel &amp; Fabrication
+                  Heavy Industrial Fabrication
                 </Link>
               </li>
               <li>
                 <Link
-                  href="/services#cladding-glazing"
+                  href="/services/structural-steel-fabrication"
                   className="hover:text-emerald-400 transition-colors"
                 >
-                  Cladding &amp; Glazing Systems
+                  Structural Steel Fabrication
                 </Link>
               </li>
               <li>
                 <Link
-                  href="/services#water-treatment"
+                  href="/services/roofing-and-cladding"
                   className="hover:text-emerald-400 transition-colors"
                 >
-                  ETP / STP / ZLD / RO Plants
+                  Roofing &amp; Cladding Systems
                 </Link>
               </li>
               <li>
                 <Link
-                  href="/services#pipeline-works"
+                  href="/services/etp-stp-plants"
                   className="hover:text-emerald-400 transition-colors"
                 >
-                  Turnkey Pipeline &amp; Monitoring
+                  ETP / STP / ZLD Water Plants
+                </Link>
+              </li>
+              <li className="pt-2 border-t border-white/10">
+                <Link
+                  href="/steel-fabrication-vellore"
+                  className="text-emerald-300 hover:text-emerald-200 transition-colors"
+                >
+                  Steel Fabrication in Vellore
                 </Link>
               </li>
               <li>
                 <Link
-                  href="/services#om-services"
-                  className="hover:text-emerald-400 transition-colors"
+                  href="/steel-fabrication-ambur"
+                  className="text-emerald-300 hover:text-emerald-200 transition-colors"
                 >
-                  Operation &amp; Maintenance (O&amp;M)
+                  Steel Fabrication in Ambur
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/industrial-fabrication-pernambut"
+                  className="text-emerald-300 hover:text-emerald-200 transition-colors"
+                >
+                  Industrial Fabrication in Pernambut
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/peb-industrial-shed-solutions-vellore"
+                  className="text-emerald-300 hover:text-emerald-200 transition-colors"
+                >
+                  PEB &amp; Industrial Sheds in Vellore
                 </Link>
               </li>
             </ul>
@@ -208,7 +233,7 @@ export function Footer() {
         {/* Bottom Legal Bar */}
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-slate-400 sm:flex-row">
           <p>
-            &copy; {new Date().getFullYear()} {COMPANY.name}. All rights
+            &copy; {new Date().getFullYear()} {COMPANY.legalName}. All rights
             reserved.
           </p>
           <p>

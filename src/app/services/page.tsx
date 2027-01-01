@@ -1,18 +1,40 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
+import { COMPANY } from "@/data/company";
 import { SERVICES } from "@/data/services";
+import { SERVICE_PAGES } from "@/data/servicePages";
+import { LOCATION_PAGES } from "@/data/locations";
 import { PageHero } from "@/components/PageHero";
 import { Reveal } from "@/components/Reveal";
 import { ServiceIcon } from "@/components/ServiceIcon";
 import { EngineeringSchematic } from "@/components/EngineeringSchematic";
 import { EnquiryCtaBanner } from "@/components/EnquiryCtaBanner";
+import { JsonLd } from "@/components/StructuredData";
+import { absoluteUrl, buildServiceSchema } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Our Services",
+  title: "PEB, Steel Fabrication & ETP/STP Engineering Services",
   description:
-    "Explore Hitech Enviro Solutions services: Pre-Engineered Buildings (PEB), structural steel fabrication, cladding & glazing, ETP, STP, RO, ZLD systems, pipeline works, and O&M contracts.",
+    "Explore Hitech Enviro Solutions services in Vellore, Ambur, Pernambut & Tamil Nadu: Pre-Engineered Buildings (PEB), heavy industrial fabrication, structural steel, roofing & cladding, warehousing, ETP/STP/ZLD, RO filtration, and pipeline works.",
   alternates: { canonical: "/services" },
+  openGraph: {
+    type: "website",
+    locale: "en_IN",
+    url: absoluteUrl("/services"),
+    siteName: COMPANY.name,
+    title: `Engineering Divisions & Services | ${COMPANY.name}`,
+    description:
+      "Pre-Engineered Buildings (PEB), Heavy Steel Fabrication, Structural Steel, Cladding, Industrial Warehousing, ETP/STP Plants, RO Systems & Pipeline Works.",
+    images: [
+      {
+        url: COMPANY.assets.homepageHero,
+        width: COMPANY.assets.homepageHeroWidth,
+        height: COMPANY.assets.homepageHeroHeight,
+        alt: "Hitech Enviro Solutions Steel Fabrication, PEB & Water Treatment Services",
+      },
+    ],
+  },
 };
 
 export default function ServicesPage() {
@@ -23,13 +45,24 @@ export default function ServicesPage() {
     (s) => s.division === "Environmental & Water Treatment"
   );
 
+  const overviewServiceSchema = buildServiceSchema({
+    name: "Industrial Steel Fabrication, PEB & Water Treatment Engineering",
+    serviceType: "Structural Engineering & Environmental Contracting",
+    description:
+      "Integrated Pre-Engineered Buildings (PEB), structural steel fabrication, cladding & glazing, and turnkey ETP, STP, RO & Zero Liquid Discharge systems across Vellore, Tamil Nadu & India.",
+    path: "/services",
+  });
+
   return (
     <>
+      <JsonLd data={overviewServiceSchema} />
+
       <PageHero
         eyebrow="Engineering Divisions & Services"
         title="Integrated Industrial Structures & Environmental Treatment Systems"
         description="End-to-end engineering, fabrication, installation, and maintenance services across Pre-Engineered Buildings, structural steel, cladding & glazing, and turnkey water & wastewater plants."
         breadcrumbLabel="Our Services"
+        breadcrumbPath="/services"
       />
 
       {/* Sticky Section Anchor Navigation */}
@@ -255,6 +288,47 @@ export default function ServicesPage() {
                   </div>
                 </div>
               </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Dedicated Service Pages & Regional Hubs */}
+      <section className="border-t border-slate-200 bg-white py-14 sm:py-16">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <h2 className="text-2xl font-bold text-[#0B1F3A]">
+            Specialized Engineering Service Guides
+          </h2>
+          <p className="mt-2 text-sm text-slate-600">
+            Browse detailed technical specifications and execution scopes for
+            each industrial discipline:
+          </p>
+          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {SERVICE_PAGES.map((srv) => (
+              <Link
+                key={srv.slug}
+                href={`/services/${srv.slug}`}
+                className="flex items-center justify-between rounded-md border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-[#0B1F3A] transition-colors hover:border-emerald-600 hover:bg-white hover:text-emerald-700"
+              >
+                <span>{srv.shortTitle}</span>
+                <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+              </Link>
+            ))}
+          </div>
+
+          <h3 className="mt-10 text-lg font-bold text-[#0B1F3A]">
+            Regional Service Corridors — Vellore, Ambur &amp; Pernambut
+          </h3>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {LOCATION_PAGES.map((loc) => (
+              <Link
+                key={loc.slug}
+                href={`/${loc.slug}`}
+                className="flex items-center justify-between rounded-md border border-slate-200 bg-white px-4 py-3 text-xs font-semibold text-emerald-700 transition-colors hover:border-emerald-600"
+              >
+                <span>{loc.breadcrumbLabel}</span>
+                <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              </Link>
             ))}
           </div>
         </div>

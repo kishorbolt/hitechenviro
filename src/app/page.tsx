@@ -13,6 +13,8 @@ import {
 } from "lucide-react";
 import { COMPANY } from "@/data/company";
 import { SERVICES } from "@/data/services";
+import { SERVICE_PAGES } from "@/data/servicePages";
+import { LOCATION_PAGES } from "@/data/locations";
 import { PROJECTS } from "@/data/projects";
 import { INDUSTRIES } from "@/data/industries";
 import { Reveal } from "@/components/Reveal";
@@ -136,11 +138,15 @@ export default async function HomePage() {
                 Compliance
               </h2>
               <p className="mt-4 text-base leading-relaxed text-slate-600">
-                Headquartered in Vellore District, Tamil Nadu,{" "}
-                <strong className="text-[#0B1F3A]">{COMPANY.name}</strong> is an{" "}
-                {COMPANY.certification} engineering organization delivering
-                heavy industrial infrastructure alongside sustainable water and
-                wastewater management systems.
+                Headquartered in Pernambut Taluk, Vellore District, Tamil Nadu,{" "}
+                <strong className="text-[#0B1F3A]">{COMPANY.name}</strong> (
+                <span className="font-medium text-[#0B1F3A]">
+                  {COMPANY.legalName}
+                </span>
+                ) is an {COMPANY.certification} engineering organization
+                delivering steel fabrication works in Vellore, heavy industrial
+                fabrication near Ambur, and turnkey water treatment systems
+                across India.
               </p>
               <p className="mt-3 text-base leading-relaxed text-slate-600">
                 With over 10 years of engineering excellence and 100+ projects
@@ -269,7 +275,14 @@ export default async function HomePage() {
                     ))}
                   </ul>
                   <Link
-                    href={`/services#${service.id}`}
+                    href={(() => {
+                      const matched = SERVICE_PAGES.find(
+                        (sp) => sp.anchorId === service.id
+                      );
+                      return matched
+                        ? `/services/${matched.slug}`
+                        : `/services#${service.id}`;
+                    })()}
                     className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 hover:text-emerald-800"
                   >
                     <span>Explore Specifications</span>
@@ -315,7 +328,14 @@ export default async function HomePage() {
                     ))}
                   </ul>
                   <Link
-                    href={`/services#${service.id}`}
+                    href={(() => {
+                      const matched = SERVICE_PAGES.find(
+                        (sp) => sp.anchorId === service.id
+                      );
+                      return matched
+                        ? `/services/${matched.slug}`
+                        : `/services#${service.id}`;
+                    })()}
                     className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 hover:text-emerald-800"
                   >
                     <span>Explore Specifications</span>
@@ -357,6 +377,40 @@ export default async function HomePage() {
             {featuredProjects.map((project) => (
               <ProjectCard key={project.slug} project={project} />
             ))}
+          </div>
+
+          {/* Regional Service Hubs & Dedicated Disciplines */}
+          <div className="mt-12 rounded-lg border border-slate-200 bg-slate-50 p-6 sm:p-7">
+            <div className="flex flex-col justify-between gap-4 border-b border-slate-200 pb-4 md:flex-row md:items-center">
+              <div>
+                <h3 className="text-lg font-bold text-[#0B1F3A]">
+                  Regional Steel Fabrication &amp; PEB Coverage Across Vellore
+                  District
+                </h3>
+                <p className="mt-1 text-xs text-slate-600 sm:text-sm">
+                  Direct fabrication dispatch from Pernambut to Vellore, Ambur,
+                  and industrial corridors across Tamil Nadu.
+                </p>
+              </div>
+              <Link
+                href="/services"
+                className="text-xs font-semibold uppercase tracking-wider text-emerald-700 hover:underline whitespace-nowrap"
+              >
+                All 8 Specialized Services &rarr;
+              </Link>
+            </div>
+            <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {LOCATION_PAGES.map((loc) => (
+                <Link
+                  key={loc.slug}
+                  href={`/${loc.slug}`}
+                  className="flex items-center justify-between rounded-md border border-slate-200 bg-white px-4 py-3 text-xs font-semibold text-[#0B1F3A] transition-colors hover:border-emerald-600 hover:text-emerald-700 sm:text-sm"
+                >
+                  <span>{loc.breadcrumbLabel}</span>
+                  <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                </Link>
+              ))}
+            </div>
           </div>
         </div>
       </section>

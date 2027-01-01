@@ -14,12 +14,30 @@ import { COMPANY } from "@/data/company";
 import { PageHero } from "@/components/PageHero";
 import { Reveal } from "@/components/Reveal";
 import { EnquiryCtaBanner } from "@/components/EnquiryCtaBanner";
+import { absoluteUrl } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Our Infrastructure",
+  title: "Our Infrastructure — Pernambut Steel Fabrication Hub, Vellore",
   description:
-    "Explore Hitech Enviro Solutions' ISO 9001:2015 certified manufacturing & steel fabrication facility in Pernambut, Vellore District, CAD design workflow, and instrumentation capabilities.",
+    "Explore Hitech Enviro Solutions' ISO 9001:2015 certified manufacturing & heavy steel fabrication facility in Pernambut, Vellore District, CAD design workflow, and instrumentation capabilities.",
   alternates: { canonical: "/infrastructure" },
+  openGraph: {
+    type: "website",
+    locale: "en_IN",
+    url: absoluteUrl("/infrastructure"),
+    siteName: COMPANY.name,
+    title: `Our Infrastructure | ${COMPANY.name}`,
+    description:
+      "ISO 9001:2015 certified structural steel & PEB fabrication facility in Pernambut Taluk, Vellore District with overhead EOT crane bays.",
+    images: [
+      {
+        url: COMPANY.assets.homepageHero,
+        width: COMPANY.assets.homepageHeroWidth,
+        height: COMPANY.assets.homepageHeroHeight,
+        alt: "Hitech Enviro Solutions heavy steel fabrication facility in Pernambut, Vellore District",
+      },
+    ],
+  },
 };
 
 export default function InfrastructurePage() {
@@ -30,6 +48,7 @@ export default function InfrastructurePage() {
         title="Shop-Fabricated Precision & Field Execution Strength"
         description="Backed by our ISO 9001:2015 certified fabrication facility in Pernambut, Vellore District, high-tensile material standards, CAD detailing, and certified field engineering teams."
         breadcrumbLabel="Our Infrastructure"
+        breadcrumbPath="/infrastructure"
       />
 
       {/* Facility Highlight with Supplied Photo */}
@@ -40,9 +59,9 @@ export default function InfrastructurePage() {
               <div className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-lg">
                 <Image
                   src={COMPANY.assets.homepageHero}
-                  alt="Hitech Enviro Solutions Manufacturing and Fabrication Facility in Pernambut, Vellore"
-                  width={1200}
-                  height={900}
+                  alt="Hitech Enviro Solutions Manufacturing and Heavy Steel Fabrication Facility in Pernambut, Vellore District, Tamil Nadu"
+                  width={COMPANY.assets.homepageHeroWidth}
+                  height={COMPANY.assets.homepageHeroHeight}
                   className="h-auto w-full object-contain"
                 />
                 <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-[#0B1F3A] px-5 py-3 text-xs text-slate-200">

@@ -89,9 +89,9 @@ export function Navbar() {
           >
             <Image
               src={COMPANY.assets.logo}
-              alt="Hitech Enviro Solutions — ISO 9001:2015 Certified"
+              alt="Hitech Enviro Solutions — Hitech Engineering and Enviro Solutions Private Limited (ISO 9001:2015 Certified)"
               width={180}
-              height={108}
+              height={107}
               priority
               className="h-12 w-auto object-contain sm:h-14"
             />

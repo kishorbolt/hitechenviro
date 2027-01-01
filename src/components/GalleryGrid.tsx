@@ -15,6 +15,7 @@ type GalleryCategory =
 interface GalleryItem {
   id: string;
   title: string;
+  alt?: string;
   category: Exclude<GalleryCategory, "All">;
   caption: string;
   image?: string;
@@ -25,6 +26,7 @@ const GALLERY_ITEMS: GalleryItem[] = [
   {
     id: "facility-exterior",
     title: "Hitech Enviro Solutions Manufacturing & Fabrication Facility",
+    alt: "Hitech Enviro Solutions steel fabrication and Pre-Engineered Building manufacturing facility in Pernambut, Vellore District, Tamil Nadu",
     category: "Facility & Brand",
     caption:
       "ISO 9001:2015 Certified Pre-Engineered Building fabrication hub in Pernambut Taluk, Vellore District, featuring dual wide-span overhead crane bays and structural steel staging.",
@@ -33,6 +35,7 @@ const GALLERY_ITEMS: GalleryItem[] = [
   {
     id: "corporate-emblem",
     title: "Official Corporate Identity — ISO 9001:2015 Certified",
+    alt: "Hitech Enviro Solutions (Hitech Engineering and Enviro Solutions Private Limited) official ISO 9001:2015 corporate logo",
     category: "Facility & Brand",
     caption:
       "Hitech Enviro Solutions emblem symbolizing structural steel engineering integrity and sustainable water conservation.",
@@ -142,7 +145,7 @@ export function GalleryGrid() {
               {item.image ? (
                 <Image
                   src={item.image}
-                  alt={item.title}
+                  alt={item.alt ?? item.title}
                   fill
                   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                   className={
@@ -215,7 +218,7 @@ export function GalleryGrid() {
               {selected.image ? (
                 <Image
                   src={selected.image}
-                  alt={selected.title}
+                  alt={selected.alt ?? selected.title}
                   fill
                   className={
                     selected.image.includes("logo")

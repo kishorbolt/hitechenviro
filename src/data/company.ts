@@ -1,8 +1,9 @@
 export const COMPANY = {
   name: "Hitech Enviro Solutions",
+  legalName: "Hitech Engineering and Enviro Solutions Private Limited",
   shortName: "Hitech Enviro",
   certification: "ISO 9001:2015 Certified",
-  domain: "https://hitechenvirosolutions.com",
+  domain: "https://www.hitechengineeringandenvirosolutionspvtltd.com",
   tagline:
     "Industrial Engineering, Pre-Engineered Buildings & Turnkey Environmental Solutions",
   phone: "+91 9715616589",
@@ -26,7 +27,11 @@ export const COMPANY = {
     "https://www.google.com/maps?q=HITECH+ENVIRO+SOLUTIONS%2C+No+346%2C+Kalleri+Malai+Road%2C+Pernambet+Circle%2C+Rajakal%2C+Tamil+Nadu+635808%2C+India&output=embed",
   assets: {
     logo: "/hitechlogo.png",
+    logoWidth: 1630,
+    logoHeight: 965,
     homepageHero: "/homepage.webp",
+    homepageHeroWidth: 1672,
+    homepageHeroHeight: 941,
   },
   metrics: [
     {

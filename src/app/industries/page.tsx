@@ -1,17 +1,36 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
+import { COMPANY } from "@/data/company";
 import { INDUSTRIES } from "@/data/industries";
 import { PageHero } from "@/components/PageHero";
 import { Reveal } from "@/components/Reveal";
 import { IndustryIcon } from "@/components/ServiceIcon";
 import { EnquiryCtaBanner } from "@/components/EnquiryCtaBanner";
+import { absoluteUrl } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Industries We Serve",
+  title: "Industries We Serve — Industrial Steel & Water Treatment",
   description:
-    "Hitech Enviro Solutions serves Pharmaceuticals, Textile Industries, Power Plants, Laboratories & R&D, Commercial Buildings & IT Parks, and Automotive & Manufacturing facilities across India.",
+    "Hitech Enviro Solutions serves Pharmaceuticals, Textile Industries, Power Plants, Laboratories & R&D, Commercial Buildings & IT Parks, and Automotive & Manufacturing facilities across Vellore, Tamil Nadu & India.",
   alternates: { canonical: "/industries" },
+  openGraph: {
+    type: "website",
+    locale: "en_IN",
+    url: absoluteUrl("/industries"),
+    siteName: COMPANY.name,
+    title: `Industries We Serve | ${COMPANY.name}`,
+    description:
+      "Structural infrastructure and turnkey ETP/STP/RO/ZLD water treatment solutions for pharmaceuticals, textiles, automotive, power plants, and IT parks.",
+    images: [
+      {
+        url: COMPANY.assets.homepageHero,
+        width: COMPANY.assets.homepageHeroWidth,
+        height: COMPANY.assets.homepageHeroHeight,
+        alt: "Industries served by Hitech Enviro Solutions across Vellore and Tamil Nadu",
+      },
+    ],
+  },
 };
 
 export default function IndustriesPage() {
@@ -22,6 +41,7 @@ export default function IndustriesPage() {
         title="Sector-Specific Engineering & Environmental Solutions"
         description="Tailored structural infrastructure and water treatment systems engineered for demanding manufacturing, utility, research, and commercial sectors."
         breadcrumbLabel="Industries We Serve"
+        breadcrumbPath="/industries"
       />
 
       <section className="bg-white py-16 sm:py-20">

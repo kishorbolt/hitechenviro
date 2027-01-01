@@ -3,12 +3,30 @@ import { Phone, Mail, MapPin, ShieldCheck, ArrowUpRight } from "lucide-react";
 import { COMPANY } from "@/data/company";
 import { PageHero } from "@/components/PageHero";
 import { ContactForm } from "@/components/ContactForm";
+import { absoluteUrl } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Contact Us",
+  title: "Contact Us — Pernambut, Vellore District",
   description:
-    "Contact Hitech Enviro Solutions in Pernambut Taluk, Vellore District, Tamil Nadu. Call +91 9715616589 or email info@hitechenvirosolutions.com for PEB, steel fabrication, and ETP/STP/ZLD enquiries.",
+    "Contact Hitech Enviro Solutions (Hitech Engineering and Enviro Solutions Private Limited) in Pernambut Taluk, Vellore District, Tamil Nadu. Call +91 9715616589 or email info@hitechenvirosolutions.com for steel fabrication, PEB, and ETP/STP/ZLD enquiries.",
   alternates: { canonical: "/contact" },
+  openGraph: {
+    type: "website",
+    locale: "en_IN",
+    url: absoluteUrl("/contact"),
+    siteName: COMPANY.name,
+    title: `Contact Us | ${COMPANY.name}`,
+    description:
+      "Reach Hitech Enviro Solutions at No. 346-2B & 2C, Rajakkal Village & Post, Pernambut Taluk, Vellore District or call +91 9715616589.",
+    images: [
+      {
+        url: COMPANY.assets.homepageHero,
+        width: COMPANY.assets.homepageHeroWidth,
+        height: COMPANY.assets.homepageHeroHeight,
+        alt: "Contact Hitech Enviro Solutions in Pernambut, Vellore District",
+      },
+    ],
+  },
 };
 
 export default function ContactPage() {
@@ -19,6 +37,7 @@ export default function ContactPage() {
         title="Connect With Hitech Enviro Solutions"
         description="Reach our engineering and project estimation desk for Pre-Engineered Buildings, structural steel fabrication, cladding & glazing, and water & wastewater treatment systems."
         breadcrumbLabel="Contact Us"
+        breadcrumbPath="/contact"
       />
 
       <section className="bg-slate-50 py-16 sm:py-20">

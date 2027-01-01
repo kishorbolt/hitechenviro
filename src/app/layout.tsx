@@ -2,51 +2,69 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { JsonLd } from "@/components/StructuredData";
+import { buildGlobalSchemaGraph } from "@/lib/seo";
 import { COMPANY } from "@/data/company";
 
 export const metadata: Metadata = {
   metadataBase: new URL(COMPANY.domain),
   title: {
-    default: `${COMPANY.name} | Pre-Engineered Buildings, Structural Steel & Water Treatment`,
+    default: `Steel Fabrication Works in Vellore, PEB & Water Treatment | ${COMPANY.name}`,
     template: `%s | ${COMPANY.name}`,
   },
   description:
-    "ISO 9001:2015 Certified industrial engineering partner in Tamil Nadu delivering Pre-Engineered Buildings (PEB), structural steel fabrication, cladding & glazing, and turnkey ETP/STP/RO/ZLD water treatment solutions across India.",
+    "Hitech Enviro Solutions (Hitech Engineering and Enviro Solutions Private Limited) — ISO 9001:2015 Certified steel fabrication works in Vellore, heavy steel fabrication near Ambur & Pernambut, PEB contractors in Vellore, industrial sheds, cladding, and ETP/STP/RO/ZLD water treatment plants across Tamil Nadu & India.",
   keywords: [
     "Hitech Enviro Solutions",
-    "Pre-Engineered Buildings PEB India",
-    "Structural Steel Fabrication Tamil Nadu",
-    "Effluent Treatment Plant ETP",
-    "Sewage Treatment Plant STP",
-    "Zero Liquid Discharge ZLD",
-    "Cladding and Glazing Vellore",
-    "Industrial Engineering Pernambut Vellore",
+    "Hitech Engineering and Enviro Solutions Private Limited",
+    "Steel Fabrication Works in Vellore",
+    "Heavy Steel Fabrication in Vellore",
+    "Industrial Steel Fabrication in Ambur",
+    "Structural Steel Fabrication in Tamil Nadu",
+    "PEB Contractors in Vellore",
+    "Industrial Shed Manufacturers in Vellore",
+    "Heavy Fabrication Contractors near Ambur",
+    "ETP STP RO ZLD Systems Tamil Nadu",
   ],
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
+  verification: {
+    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,
+  },
   alternates: {
     canonical: "/",
   },
   openGraph: {
     type: "website",
     locale: "en_IN",
-    url: COMPANY.domain,
+    url: `${COMPANY.domain}/`,
     siteName: COMPANY.name,
-    title: `${COMPANY.name} | Industrial Engineering & Environmental Solutions`,
+    title: `${COMPANY.name} | Steel Fabrication, PEB & Environmental Engineering`,
     description:
-      "ISO 9001:2015 Certified engineering company specializing in Pre-Engineered Buildings (PEB), heavy structural steel fabrication, cladding & glazing, and ETP/STP/RO/ZLD wastewater systems.",
+      "ISO 9001:2015 Certified structural steel fabrication in Pernambut, Vellore District, serving Ambur & Tamil Nadu with PEB sheds, roofing & cladding, and ETP/STP/RO/ZLD systems.",
     images: [
       {
         url: COMPANY.assets.homepageHero,
-        width: 1200,
-        height: 900,
-        alt: "Hitech Enviro Solutions — ISO 9001:2015 Certified Manufacturing & Fabrication Facility",
+        width: COMPANY.assets.homepageHeroWidth,
+        height: COMPANY.assets.homepageHeroHeight,
+        alt: "Hitech Enviro Solutions — ISO 9001:2015 Certified Structural Steel Fabrication & PEB Facility in Pernambut, Vellore",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: `${COMPANY.name} | Industrial Engineering & Environmental Solutions`,
+    title: `${COMPANY.name} | Steel Fabrication Works in Vellore & PEB Contractors`,
     description:
-      "Pre-Engineered Buildings (PEB), Structural Steel Fabrication, Cladding & Glazing, and Turnkey Water & Wastewater Treatment Systems.",
+      "Pre-Engineered Buildings (PEB), Heavy Steel Fabrication in Vellore & Ambur, Cladding & Glazing, and Turnkey ETP/STP/RO/ZLD Systems.",
     images: [COMPANY.assets.homepageHero],
   },
 };
@@ -56,36 +74,10 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const localBusinessSchema = {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    name: COMPANY.name,
-    url: COMPANY.domain,
-    logo: `${COMPANY.domain}${COMPANY.assets.logo}`,
-    image: `${COMPANY.domain}${COMPANY.assets.homepageHero}`,
-    telephone: COMPANY.phone,
-    email: COMPANY.emailPrimary,
-    address: {
-      "@type": "PostalAddress",
-      streetAddress:
-        "No. 346-2B & 2C, Rajakkal Village & Post, Near Kalleri Mount, Kadambur Main Road",
-      addressLocality: "Pernambut Taluk, Vellore District",
-      addressRegion: "Tamil Nadu",
-      postalCode: "635805",
-      addressCountry: "IN",
-    },
-    areaServed: "IN",
-  };
-
   return (
-    <html lang="en" data-scroll-behavior="smooth">
+    <html lang="en-IN" data-scroll-behavior="smooth">
       <body className="flex min-h-screen flex-col bg-white text-[#0B1F3A] antialiased">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(localBusinessSchema),
-          }}
-        />
+        <JsonLd data={buildGlobalSchemaGraph()} />
         <Navbar />
         <main className="flex-1">{children}</main>
         <Footer />
