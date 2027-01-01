@@ -1,27 +1,213 @@
 "use client";
 
-import Hls from "hls.js";
+import Hls, {
+  type FragmentLoaderConstructor,
+  type FragmentLoaderContext,
+  type LoaderCallbacks,
+  type LoaderConfiguration,
+  type PlaylistLoaderConstructor,
+  type PlaylistLoaderContext,
+} from "hls.js";
 import { useEffect, useRef, useState } from "react";
+import type { HlsBundle, HlsQuality } from "@/lib/hlsManifest";
 
 interface NetworkInformationLike {
   saveData?: boolean;
   effectiveType?: string;
 }
 
-interface HeroVideoProps {
-  initialSrc: string;
-  hlsUrl: string;
-  desktopMp4Url: string;
-  mobileMp4Url: string;
+declare global {
+  interface Window {
+    __hitechSeg0?: {
+      url: string;
+      startMs: number;
+      promise: Promise<{ buf: ArrayBuffer; res: Response } | null>;
+    };
+  }
 }
 
-export function HeroVideo({
-  initialSrc,
-  hlsUrl,
-  desktopMp4Url,
-  mobileMp4Url,
-}: HeroVideoProps) {
+interface HeroVideoProps {
+  bundle: HlsBundle;
+  isSafariNative: boolean;
+}
+
+function createInstantPlaylistLoader(
+  bundle: HlsBundle
+): PlaylistLoaderConstructor {
+  const BaseLoader = Hls.DefaultConfig
+    .loader as unknown as PlaylistLoaderConstructor;
+
+  return class InstantPlaylistLoader extends BaseLoader {
+    private aborted = false;
+    private destroyed = false;
+
+    override abort() {
+      this.aborted = true;
+      if (!this.destroyed) {
+        super.abort();
+      }
+    }
+
+    override destroy() {
+      this.aborted = true;
+      this.destroyed = true;
+      super.destroy();
+    }
+
+    override load(
+      context: PlaylistLoaderContext,
+      config: LoaderConfiguration,
+      callbacks: LoaderCallbacks<PlaylistLoaderContext>
+    ) {
+      this.aborted = false;
+      const url = context.url;
+      let inlineBody: string | null = null;
+
+      if (url.includes("/api/media/hls/master.m3u8")) {
+        inlineBody = bundle.masterPlaylist;
+      } else {
+        for (const q of ["480p", "720p", "1080p"] as HlsQuality[]) {
+          if (url.includes(`/api/media/hls/${q}/index.m3u8`)) {
+            inlineBody = bundle.variantPlaylists[q];
+            break;
+          }
+        }
+      }
+
+      if (inlineBody !== null) {
+        const stats = this.stats;
+        if (this.destroyed || !stats) {
+          return;
+        }
+        const body = inlineBody;
+        this.context = context;
+        const now = performance.now();
+        stats.aborted = false;
+        stats.loading = { start: now, first: now, end: now };
+        stats.loaded = body.length;
+        stats.total = body.length;
+        queueMicrotask(() => {
+          const activeStats = this.stats;
+          if (
+            this.aborted ||
+            this.destroyed ||
+            !activeStats ||
+            activeStats.aborted
+          ) {
+            return;
+          }
+          callbacks.onSuccess(
+            { url, data: body },
+            activeStats,
+            context,
+            new Response(body, {
+              status: 200,
+              headers: {
+                "Content-Type": "application/vnd.apple.mpegurl; charset=utf-8",
+              },
+            })
+          );
+        });
+        return;
+      }
+
+      if (!this.destroyed && this.stats) {
+        super.load(context, config, callbacks);
+      }
+    }
+  };
+}
+
+function createPrefetchAwareFragLoader(): FragmentLoaderConstructor {
+  const BaseLoader = Hls.DefaultConfig
+    .loader as unknown as FragmentLoaderConstructor;
+
+  return class PrefetchAwareFragLoader extends BaseLoader {
+    private aborted = false;
+    private destroyed = false;
+
+    override abort() {
+      this.aborted = true;
+      if (!this.destroyed) {
+        super.abort();
+      }
+    }
+
+    override destroy() {
+      this.aborted = true;
+      this.destroyed = true;
+      super.destroy();
+    }
+
+    override load(
+      context: FragmentLoaderContext,
+      config: LoaderConfiguration,
+      callbacks: LoaderCallbacks<FragmentLoaderContext>
+    ) {
+      this.aborted = false;
+      const prefetched =
+        typeof window !== "undefined" ? window.__hitechSeg0 : undefined;
+
+      if (prefetched && context.url.endsWith(prefetched.url)) {
+        const stats = this.stats;
+        if (this.destroyed || !stats) {
+          return;
+        }
+        this.context = context;
+        const tStart = prefetched.startMs || performance.now();
+        prefetched.promise
+          .then((result) => {
+            const activeStats = this.stats;
+            if (
+              this.aborted ||
+              this.destroyed ||
+              !activeStats ||
+              activeStats.aborted
+            ) {
+              return;
+            }
+            if (result && result.buf.byteLength > 0) {
+              // Clear once consumed by an active, non-aborted loader
+              if (window.__hitechSeg0 === prefetched) {
+                window.__hitechSeg0 = undefined;
+              }
+              const tEnd = performance.now();
+              activeStats.aborted = false;
+              activeStats.loading = {
+                start: tStart,
+                first: tEnd,
+                end: tEnd,
+              };
+              activeStats.loaded = result.buf.byteLength;
+              activeStats.total = result.buf.byteLength;
+              callbacks.onSuccess(
+                { url: context.url, data: result.buf },
+                activeStats,
+                context,
+                result.res
+              );
+            } else {
+              super.load(context, config, callbacks);
+            }
+          })
+          .catch(() => {
+            if (!this.aborted && !this.destroyed && this.stats) {
+              super.load(context, config, callbacks);
+            }
+          });
+        return;
+      }
+
+      if (!this.destroyed && this.stats) {
+        super.load(context, config, callbacks);
+      }
+    }
+  };
+}
+
+export function HeroVideo({ bundle, isSafariNative }: HeroVideoProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const autoplayBlockedRef = useRef(false);
   const [playbackFailed, setPlaybackFailed] = useState(false);
 
   useEffect(() => {
@@ -30,149 +216,152 @@ export function HeroVideo({
 
     let cancelled = false;
     let hls: Hls | null = null;
-    let usingHls = initialSrc === hlsUrl;
-    let stallTimer: number | null = null;
     let mediaRecoveryAttempts = 0;
     let networkRecoveryAttempts = 0;
-
-    video.muted = true;
-    video.defaultMuted = true;
-    video.playsInline = true;
-
-    const attemptPlay = () => {
-      if (cancelled) return;
-      const playPromise = video.play();
-      if (playPromise !== undefined) {
-        playPromise.catch(() => {
-          // Autoplay blocked by strict browser policy
-        });
-      }
-    };
-
-    // Ensure immediate playback if browser paused before hydration
-    if (video.paused && video.readyState >= 2) {
-      attemptPlay();
-    } else if (video.paused) {
-      attemptPlay();
-    }
+    let switchedToMp4 = false;
 
     const navConn = (
       navigator as Navigator & { connection?: NetworkInformationLike }
     ).connection;
-    const isPhone = window.matchMedia("(max-width: 639px)").matches;
+    const isPhone = window.matchMedia("(max-width: 767px)").matches;
     const isSlowNetwork =
       Boolean(navConn?.saveData) ||
       navConn?.effectiveType === "slow-2g" ||
       navConn?.effectiveType === "2g" ||
       navConn?.effectiveType === "3g";
 
-    const activateAdaptiveHls = (resumeTime = 0) => {
-      if (cancelled || usingHls || !Hls.isSupported()) return;
-      usingHls = true;
+    const mp4Fallback = isPhone || isSlowNetwork
+      ? bundle.mobileMp4Url
+      : bundle.desktopMp4Url;
 
-      if (stallTimer !== null) {
-        window.clearTimeout(stallTimer);
-        stallTimer = null;
+    video.muted = true;
+    video.defaultMuted = true;
+    video.playsInline = true;
+
+    const attemptPlay = () => {
+      if (cancelled || autoplayBlockedRef.current || !video.paused) return;
+      const playPromise = video.play();
+      if (playPromise !== undefined) {
+        playPromise.catch((err: unknown) => {
+          const name = err instanceof Error ? err.name : "";
+          if (name === "NotAllowedError") {
+            autoplayBlockedRef.current = true;
+          }
+        });
       }
+    };
+
+    const startMp4Fallback = () => {
+      if (cancelled || switchedToMp4) return;
+      switchedToMp4 = true;
+      if (hls) {
+        hls.destroy();
+        hls = null;
+      }
+      video.src = mp4Fallback;
+      video.load();
+      attemptPlay();
+    };
+
+    // 1. Native HLS already set in SSR on Safari macOS & iOS
+    if (isSafariNative && video.canPlayType("application/vnd.apple.mpegurl")) {
+      attemptPlay();
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    // 2. Adaptive HLS via Hls.js (Chrome, Edge, Firefox, Android)
+    if (Hls.isSupported()) {
+      const startLevel = isPhone || isSlowNetwork ? 0 : 1;
+      const initialEstimate =
+        isPhone || isSlowNetwork ? 950_000 : 3_200_000;
 
       const instance = new Hls({
         enableWorker: true,
         lowLatencyMode: false,
-        startLevel: isPhone || isSlowNetwork ? 0 : 1,
-        capLevelToPlayerSize: isPhone,
+        startLevel,
+        // Cap mobile phones at 720p (level 1) to save RAM/battery while keeping 720p sharp;
+        // allow desktop/tablet (>= 768px) to ramp all the way up to 1080p (level 2).
+        capLevelToPlayerSize: false,
+        autoStartLoad: true,
         startFragPrefetch: true,
-        abrEwmaDefaultEstimate:
-          isPhone || isSlowNetwork ? 950_000 : 3_200_000,
+        pLoader: createInstantPlaylistLoader(bundle),
+        fLoader: createPrefetchAwareFragLoader(),
+        abrEwmaDefaultEstimate: initialEstimate,
         abrBandWidthFactor: 0.85,
-        abrBandWidthUpFactor: 0.7,
-        maxBufferLength: 16,
-        maxMaxBufferLength: 32,
-        maxBufferSize: 28 * 1000 * 1000,
-        backBufferLength: 10,
+        abrBandWidthUpFactor: 0.72,
+        // Retain full 61.5s back-buffer so continuous looping never re-fetches segments
+        backBufferLength: 70,
+        maxBufferLength: 24,
+        maxMaxBufferLength: 65,
+        maxBufferSize: 45 * 1000 * 1000,
         manifestLoadingMaxRetry: 3,
         levelLoadingMaxRetry: 3,
         fragLoadingMaxRetry: 4,
       });
 
+      if (isPhone) {
+        instance.autoLevelCapping = 1;
+        instance.on(Hls.Events.MANIFEST_PARSED, () => {
+          instance.autoLevelCapping = 1;
+        });
+      }
+
       hls = instance;
 
       instance.on(Hls.Events.MANIFEST_PARSED, () => {
-        if (resumeTime > 0.2 && Number.isFinite(resumeTime)) {
-          video.currentTime = resumeTime;
-        }
         attemptPlay();
       });
 
       instance.on(Hls.Events.ERROR, (_event, data) => {
         if (!data.fatal || cancelled) return;
-        if (data.type === Hls.ErrorTypes.NETWORK_ERROR && networkRecoveryAttempts < 2) {
-          networkRecoveryAttempts += 1;
-          instance.startLoad();
-        } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR && mediaRecoveryAttempts < 2) {
-          mediaRecoveryAttempts += 1;
-          instance.recoverMediaError();
+
+        if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
+          if (networkRecoveryAttempts < 2) {
+            networkRecoveryAttempts += 1;
+            instance.startLoad();
+          } else {
+            startMp4Fallback();
+          }
+        } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
+          if (mediaRecoveryAttempts < 2) {
+            mediaRecoveryAttempts += 1;
+            instance.recoverMediaError();
+          } else {
+            startMp4Fallback();
+          }
         } else {
-          instance.destroy();
-          hls = null;
-          setPlaybackFailed(true);
+          startMp4Fallback();
         }
       });
 
-      instance.loadSource(hlsUrl);
       instance.attachMedia(video);
-    };
+      instance.loadSource(bundle.masterUrl);
 
-    // If user is on a slow mobile/3G connection, immediately switch to ABR HLS
-    // (480p -> 720p -> 1080p) so playback never freezes on single-bitrate MP4
-    if (isSlowNetwork && !usingHls && Hls.isSupported()) {
-      activateAdaptiveHls(video.currentTime || 0);
+      return () => {
+        cancelled = true;
+        instance.destroy();
+        hls = null;
+      };
     }
 
-    // Only switch to mobile MP4 on narrow phones if no metadata has buffered yet
-    if (
-      !usingHls &&
-      !isSlowNetwork &&
-      isPhone &&
-      initialSrc === desktopMp4Url &&
-      video.readyState === 0
-    ) {
-      video.src = mobileMp4Url;
+    // 3. Fallback for browsers supporting native HLS without MediaSource
+    if (video.canPlayType("application/vnd.apple.mpegurl")) {
+      video.src = bundle.masterUrl;
+      video.load();
       attemptPlay();
+      return () => {
+        cancelled = true;
+      };
     }
 
-    const onWaiting = () => {
-      if (usingHls || stallTimer !== null || !Hls.isSupported()) return;
-      stallTimer = window.setTimeout(() => {
-        stallTimer = null;
-        if (!cancelled && video.readyState < 3) {
-          activateAdaptiveHls(video.currentTime || 0);
-        }
-      }, 2200);
-    };
-
-    const clearStallTimer = () => {
-      if (stallTimer !== null) {
-        window.clearTimeout(stallTimer);
-        stallTimer = null;
-      }
-    };
-
-    video.addEventListener("waiting", onWaiting);
-    video.addEventListener("playing", clearStallTimer);
-    video.addEventListener("canplaythrough", clearStallTimer);
-
+    // 4. Optimized MP4 fallback
+    startMp4Fallback();
     return () => {
       cancelled = true;
-      clearStallTimer();
-      video.removeEventListener("waiting", onWaiting);
-      video.removeEventListener("playing", clearStallTimer);
-      video.removeEventListener("canplaythrough", clearStallTimer);
-      if (hls) {
-        hls.destroy();
-        hls = null;
-      }
     };
-  }, [initialSrc, hlsUrl, desktopMp4Url, mobileMp4Url]);
+  }, [bundle, isSafariNative]);
 
   return (
     <section
@@ -184,7 +373,7 @@ export function HeroVideo({
       {!playbackFailed && (
         <video
           ref={videoRef}
-          src={initialSrc}
+          src={isSafariNative ? bundle.masterUrl : undefined}
           preload="auto"
           controls={false}
           controlsList="nodownload noplaybackrate noremoteplayback"
@@ -199,13 +388,18 @@ export function HeroVideo({
           onDragStart={(e) => e.preventDefault()}
           onCanPlay={() => {
             const v = videoRef.current;
-            if (v && v.paused) {
-              v.play().catch(() => {});
+            if (v && v.paused && !autoplayBlockedRef.current) {
+              v.play().catch((err: unknown) => {
+                const name = err instanceof Error ? err.name : "";
+                if (name === "NotAllowedError") {
+                  autoplayBlockedRef.current = true;
+                }
+              });
             }
           }}
           onEnded={() => {
             const v = videoRef.current;
-            if (v) {
+            if (v && !autoplayBlockedRef.current) {
               v.currentTime = 0;
               v.play().catch(() => {});
             }

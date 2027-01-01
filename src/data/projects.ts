@@ -42,7 +42,7 @@ export const PROJECTS: ProjectItem[] = [
     duration: "6 Months",
     status: "Completed Project",
     featured: true,
-    image: "/homepage.webp",
+    image: "/Michlin Factory Mezzanine Floor.jpeg",
     schematic: "steel",
     summary:
       "50,000 sq. ft. heavy structural steel fabrication and multi-tier mezzanine floor execution delivered within a 6-month schedule.",
@@ -70,7 +70,7 @@ export const PROJECTS: ProjectItem[] = [
     duration: "6 Months",
     status: "Completed Project",
     featured: true,
-    image: "/homepage.webp",
+    image: "/Automotive Factory Shed.jpeg",
     schematic: "peb",
     summary:
       "50,000 sq. ft. Pre-Engineered Building and structural steel industrial factory shed executed in Pune within 6 months.",
@@ -97,6 +97,7 @@ export const PROJECTS: ProjectItem[] = [
     areaOrCapacity: "50,000 sq. ft.",
     status: "Portfolio Scope",
     featured: true,
+    image: "/auto-component-plant-roofing-wall-cladding.jpeg",
     schematic: "cladding",
     summary:
       "50,000 sq. ft. industrial Galvalume roofing and profiled wall cladding envelope for automotive component manufacturing.",

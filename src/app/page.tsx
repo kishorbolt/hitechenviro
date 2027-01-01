@@ -20,7 +20,7 @@ import { ServiceIcon, IndustryIcon } from "@/components/ServiceIcon";
 import { ProjectCard } from "@/components/ProjectCard";
 import { EnquiryCtaBanner } from "@/components/EnquiryCtaBanner";
 import { HeroVideo } from "@/components/HeroVideo";
-import { createSignedHeroUrl, createSignedHlsUrl } from "@/lib/mediaToken";
+import { buildSignedHlsBundle } from "@/lib/hlsManifest";
 
 export const dynamic = "force-dynamic";
 
@@ -29,16 +29,18 @@ export default async function HomePage() {
   const ua = reqHeaders.get("user-agent") ?? "";
   const isSafariNative =
     /Safari/i.test(ua) && !/Chrome|Chromium|Edg|OPR|Android/i.test(ua);
-  const isMobileUa = /iPhone|iPod|Android.*Mobile|Mobile Safari/i.test(ua);
 
-  const hlsUrl = createSignedHlsUrl();
-  const desktopVideoUrl = createSignedHeroUrl("desktop");
-  const mobileVideoUrl = createSignedHeroUrl("mobile");
-  const initialSrc = isSafariNative
-    ? hlsUrl
-    : isMobileUa
-    ? mobileVideoUrl
-    : desktopVideoUrl;
+  const hlsBundle = buildSignedHlsBundle();
+
+  // Inline early prefetch starts seg_000.ts immediately at HTML parse time
+  // before React / hls.js bundles finish hydrating, with zero duplicate fetches.
+  const prefetchScript = !isSafariNative
+    ? `(function(){try{var c=navigator.connection;if(c&&(c.saveData||c.effectiveType==="2g"||c.effectiveType==="slow-2g"))return;var m=window.matchMedia("(max-width:767px)").matches||(c&&c.effectiveType==="3g");var u=m?${JSON.stringify(
+        hlsBundle.mobileInitialSegUrl
+      )}:${JSON.stringify(
+        hlsBundle.desktopInitialSegUrl
+      )};window.__hitechSeg0={url:u,startMs:performance.now(),promise:fetch(u,{credentials:"same-origin"}).then(function(r){return r.ok?r.arrayBuffer().then(function(b){return{buf:b,res:r};}):null;}).catch(function(){return null;})};}catch(e){}})();`
+    : null;
 
   const featuredProjects = PROJECTS.filter((p) => p.featured).slice(0, 3);
   const structuralServices = SERVICES.filter(
@@ -50,14 +52,11 @@ export default async function HomePage() {
 
   return (
     <>
-      <link rel="preload" as="video" href={initialSrc} />
+      {prefetchScript && (
+        <script dangerouslySetInnerHTML={{ __html: prefetchScript }} />
+      )}
       {/* 1. FIRST SECTION — UNOBSTRUCTED FULL-SCREEN DRONE VIDEO ONLY */}
-      <HeroVideo
-        initialSrc={initialSrc}
-        hlsUrl={hlsUrl}
-        desktopMp4Url={desktopVideoUrl}
-        mobileMp4Url={mobileVideoUrl}
-      />
+      <HeroVideo bundle={hlsBundle} isSafariNative={isSafariNative} />
 
       {/* 2. SECOND SECTION — COMPANY INTRODUCTION (SEPARATE DEEP NAVY SECTION) */}
       <section className="border-t border-white/10 bg-[#0B1F3A] text-white">

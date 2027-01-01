@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
     unoptimized: false,
   },
   outputFileTracingIncludes: {
+    "/": ["./private-media/hls/**/*.m3u8"],
     "/api/media/hero": ["./private-media/videos/*.mp4"],
     "/api/media/hls/[...slug]": [
       "./private-media/hls/**/*.m3u8",
