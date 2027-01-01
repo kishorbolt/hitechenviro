@@ -16,7 +16,7 @@ import { absoluteUrl, buildServiceSchema } from "@/lib/seo";
 export const metadata: Metadata = {
   title: "PEB, Steel Fabrication & ETP/STP Engineering Services",
   description:
-    "Explore Hitech Enviro Solutions services in Vellore, Ambur, Pernambut & Tamil Nadu: Pre-Engineered Buildings (PEB), heavy industrial fabrication, structural steel, roofing & cladding, warehousing, ETP/STP/ZLD, RO filtration, and pipeline works.",
+    "ISO 9001:2015 PEB fabrication company in Tamil Nadu and roofing & cladding contractors serving Rajakkal, Pernambut, Vellore & Ambur with Pre-Engineered Buildings, heavy structural steel fabrication, industrial sheds, ETP/STP/ZLD & RO systems.",
   alternates: { canonical: "/services" },
   openGraph: {
     type: "website",
@@ -317,9 +317,9 @@ export default function ServicesPage() {
           </div>
 
           <h3 className="mt-10 text-lg font-bold text-[#0B1F3A]">
-            Regional Service Corridors — Vellore, Ambur &amp; Pernambut
+            Regional Service Coverage — Rajakkal, Pernambut, Vellore &amp; Ambur
           </h3>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {LOCATION_PAGES.map((loc) => (
               <Link
                 key={loc.slug}

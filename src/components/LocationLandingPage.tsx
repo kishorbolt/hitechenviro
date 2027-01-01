@@ -96,6 +96,27 @@ export function LocationLandingPage({
                   </div>
                 ))}
               </div>
+
+              <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-5">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-700">
+                  Service Coverage Around Our Rajakkal Facility
+                </h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+                  Every project is engineered and dispatched from our registered
+                  facility in Rajakkal (Rajakal Village), Pernambut Taluk,
+                  Vellore District — with no fabricated branch locations.
+                </p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {location.serviceCoverageAreas.map((area) => (
+                    <span
+                      key={area}
+                      className="rounded border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-[#0B1F3A]"
+                    >
+                      {area}
+                    </span>
+                  ))}
+                </div>
+              </div>
             </div>
 
             {/* Verified Local Contact Card */}
@@ -256,15 +277,15 @@ export function LocationLandingPage({
           <h2 className="text-xl font-bold text-[#0B1F3A]">
             Nearby Industrial Corridors We Serve
           </h2>
-          <div className="mt-5 grid gap-4 md:grid-cols-3">
+          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {nearbyLocations.map((loc) => (
               <Link
                 key={loc.slug}
                 href={`/${loc.slug}`}
-                className="flex items-center justify-between rounded-lg border border-slate-200 bg-white p-5 font-semibold text-[#0B1F3A] transition-colors hover:border-emerald-600 hover:text-emerald-700"
+                className="flex items-center justify-between rounded-lg border border-slate-200 bg-white p-5 text-sm font-semibold text-[#0B1F3A] transition-colors hover:border-emerald-600 hover:text-emerald-700"
               >
                 <span>{loc.breadcrumbLabel}</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
               </Link>
             ))}
           </div>

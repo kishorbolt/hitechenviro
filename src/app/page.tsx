@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { headers } from "next/headers";
 import {
@@ -25,6 +26,36 @@ import { HeroVideo } from "@/components/HeroVideo";
 import { buildSignedHlsBundle } from "@/lib/hlsManifest";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: {
+    absolute:
+      "PEB Contractors & Industrial Fabrication in Rajakkal, Vellore | Hitech Enviro Solutions",
+  },
+  description:
+    "Looking for PEB contractors, engineers and industrial fabrication services in Rajakkal, Pernambut or Vellore? Explore Hitech Enviro Solutions for industrial buildings, structural steel fabrication, roofing and cladding solutions.",
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    locale: "en_IN",
+    url: `${COMPANY.domain}/`,
+    siteName: COMPANY.name,
+    title:
+      "PEB Contractors & Industrial Fabrication in Rajakkal, Vellore | Hitech Enviro Solutions",
+    description:
+      "PEB contractors, PEB engineers, industrial shed construction, heavy steel fabrication, roofing & cladding, and ETP/STP/ZLD systems in Rajakkal, Pernambut, Vellore & Ambur.",
+    images: [
+      {
+        url: COMPANY.assets.homepageHero,
+        width: COMPANY.assets.homepageHeroWidth,
+        height: COMPANY.assets.homepageHeroHeight,
+        alt: "Hitech Enviro Solutions ISO 9001:2015 Certified PEB & Steel Fabrication Facility in Rajakkal, Pernambut, Vellore District",
+      },
+    ],
+  },
+};
 
 export default async function HomePage() {
   const reqHeaders = await headers();
@@ -71,19 +102,21 @@ export default async function HomePage() {
                   <span>{COMPANY.certification.toUpperCase()}</span>
                 </span>
                 <span className="text-xs font-bold uppercase tracking-[0.18em] text-slate-300">
-                  HITECH ENVIRO SOLUTIONS
+                  HITECH ENVIRO SOLUTIONS &bull; RAJAKKAL, PERNAMBUT &amp; VELLORE
                 </span>
               </div>
 
               <h1 className="mt-4 text-3xl font-bold leading-[1.15] tracking-tight text-white sm:text-4xl lg:text-[2.65rem]">
-                Engineering Industrial Infrastructure &amp; Sustainable Water
+                PEB Contractors, Industrial Steel Fabrication &amp; Water
                 Solutions
               </h1>
 
               <p className="mt-4 text-base leading-relaxed text-slate-200 sm:text-lg">
-                Pre-Engineered Buildings (PEB), heavy structural steel
-                fabrication, cladding &amp; glazing, and turnkey ETP, STP, RO
-                &amp; Zero Liquid Discharge systems across India.
+                Engineered by our PEB engineers and steel fabrication teams in
+                Rajakkal, Pernambut Taluk — delivering Pre-Engineered Buildings
+                (PEB), heavy industrial sheds, roofing &amp; cladding, and
+                turnkey ETP, STP, RO &amp; Zero Liquid Discharge systems across
+                Vellore, Ambur &amp; India.
               </p>
             </div>
 
@@ -138,15 +171,15 @@ export default async function HomePage() {
                 Compliance
               </h2>
               <p className="mt-4 text-base leading-relaxed text-slate-600">
-                Headquartered in Pernambut Taluk, Vellore District, Tamil Nadu,{" "}
+                Headquartered at Rajakkal Village (Rajakal) in Pernambut Taluk,
+                Vellore District, Tamil Nadu,{" "}
                 <strong className="text-[#0B1F3A]">{COMPANY.name}</strong> (
                 <span className="font-medium text-[#0B1F3A]">
                   {COMPANY.legalName}
                 </span>
-                ) is an {COMPANY.certification} engineering organization
-                delivering steel fabrication works in Vellore, heavy industrial
-                fabrication near Ambur, and turnkey water treatment systems
-                across India.
+                ) serves businesses seeking dependable PEB contractors, PEB
+                developers, heavy industrial steel fabrication in Vellore, and
+                structural steel fabrication in Ambur &amp; Ranipet District.
               </p>
               <p className="mt-3 text-base leading-relaxed text-slate-600">
                 With over 10 years of engineering excellence and 100+ projects
@@ -384,12 +417,14 @@ export default async function HomePage() {
             <div className="flex flex-col justify-between gap-4 border-b border-slate-200 pb-4 md:flex-row md:items-center">
               <div>
                 <h3 className="text-lg font-bold text-[#0B1F3A]">
-                  Regional Steel Fabrication &amp; PEB Coverage Across Vellore
-                  District
+                  Regional PEB &amp; Steel Fabrication Coverage Across Rajakkal,
+                  Pernambut, Vellore &amp; Ambur
                 </h3>
                 <p className="mt-1 text-xs text-slate-600 sm:text-sm">
-                  Direct fabrication dispatch from Pernambut to Vellore, Ambur,
-                  and industrial corridors across Tamil Nadu.
+                  Engineered and dispatched directly from our facility on
+                  Kadambur Main Road, Rajakkal Village (Pernambut Taluk) to
+                  industrial hubs across Vellore, Ambur, Ranipet District &amp;
+                  Tamil Nadu.
                 </p>
               </div>
               <Link
@@ -399,7 +434,7 @@ export default async function HomePage() {
                 All 8 Specialized Services &rarr;
               </Link>
             </div>
-            <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {LOCATION_PAGES.map((loc) => (
                 <Link
                   key={loc.slug}

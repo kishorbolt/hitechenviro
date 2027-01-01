@@ -84,6 +84,7 @@ export const SERVICE_PAGES: ServiceDetailPageData[] = [
       "auto-component-plant-roofing-cladding",
     ],
     relatedLocationSlugs: [
+      "peb-contractors-engineers-rajakkal",
       "peb-industrial-shed-solutions-vellore",
       "steel-fabrication-vellore",
       "steel-fabrication-ambur",
@@ -150,6 +151,7 @@ export const SERVICE_PAGES: ServiceDetailPageData[] = [
       "automotive-factory-shed-pune",
     ],
     relatedLocationSlugs: [
+      "peb-contractors-engineers-rajakkal",
       "steel-fabrication-vellore",
       "steel-fabrication-ambur",
       "industrial-fabrication-pernambut",
@@ -215,6 +217,7 @@ export const SERVICE_PAGES: ServiceDetailPageData[] = [
       "automotive-factory-shed-pune",
     ],
     relatedLocationSlugs: [
+      "peb-contractors-engineers-rajakkal",
       "steel-fabrication-vellore",
       "industrial-fabrication-pernambut",
       "steel-fabrication-ambur",
@@ -281,6 +284,7 @@ export const SERVICE_PAGES: ServiceDetailPageData[] = [
       "cold-storage-facility-puf-cladding",
     ],
     relatedLocationSlugs: [
+      "peb-contractors-engineers-rajakkal",
       "peb-industrial-shed-solutions-vellore",
       "steel-fabrication-vellore",
       "steel-fabrication-ambur",

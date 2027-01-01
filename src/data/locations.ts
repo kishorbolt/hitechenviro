@@ -13,6 +13,7 @@ export interface LocationLandingData {
   regionalContextParagraphs: string[];
   corridorAdvantages: { title: string; detail: string }[];
   coreOfferings: { title: string; description: string; serviceSlug: string }[];
+  serviceCoverageAreas: string[];
   industrialApplications: string[];
   featuredProjectSlugs: string[];
   nearbyLocationSlugs: string[];
@@ -20,36 +21,137 @@ export interface LocationLandingData {
 
 export const LOCATION_PAGES: LocationLandingData[] = [
   {
+    slug: "peb-contractors-engineers-rajakkal",
+    city: "Rajakkal (Pernambut Taluk)",
+    districtOrState: "Rajakkal / Rajakal Village, Vellore District, Tamil Nadu",
+    h1: "PEB Contractors, Engineers & Steel Fabrication in Rajakkal",
+    eyebrow: "Headquarters & PEB Hub — Rajakkal, Pernambut Taluk",
+    breadcrumbLabel: "PEB Contractors in Rajakkal",
+    seoTitle:
+      "PEB Contractors, Engineers & Steel Fabrication in Rajakkal, Vellore",
+    seoDescription:
+      "Hitech Engineering and Enviro Solutions Private Limited at Rajakkal (Rajakal), Pernambut Taluk, Vellore — ISO 9001:2015 PEB contractors, PEB engineers, industrial shed builders, heavy steel fabrication & roofing contractors.",
+    keywords: [
+      "Best PEB contractors in Rajakkal",
+      "PEB workers in Rajakkal",
+      "PEB engineers in Rajakkal",
+      "PEB developers in Rajakkal",
+      "PEB construction company in Rajakkal",
+      "Steel fabrication in Rajakkal",
+      "PEB fabrication company in Tamil Nadu",
+      "Pre-engineered building manufacturers near me",
+    ],
+    heroDescription:
+      "Operating directly from Rajakkal Village (also known locally as Rajakal) on Kadambur Main Road in Pernambut Taluk, Hitech Enviro Solutions combines in-house PEB engineers, shop fabrication crews, and field erection teams for Pre-Engineered Buildings and heavy steel structures across Vellore District and Tamil Nadu.",
+    regionalContextTitle:
+      "PEB Engineering, Fabrication & Construction Based in Rajakkal Village",
+    regionalContextParagraphs: [
+      "If you are evaluating experienced PEB contractors in Rajakkal or searching for dependable pre-engineered building manufacturers near Pernambut, Vellore, and Ambur, Hitech Engineering and Enviro Solutions Private Limited operates its ISO 9001:2015 certified facility directly at No. 346-2B & 2C, Rajakkal Village & Post, Near Kalleri Mount, Kadambur Main Road, Pernambut Taluk, Vellore District, Tamil Nadu - 635 805.",
+      "Our Rajakkal engineering complex brings CAD structural PEB engineers, skilled steel fabrication workers, quality inspectors, and site erection crews together under one facility—supporting PEB developers and industrial owners from concept design through Galvalume roofing, PUF wall cladding, and utility piping.",
+    ],
+    corridorAdvantages: [
+      {
+        title: "In-House PEB Engineers & Detailing",
+        detail:
+          "Primary built-up 'I' sections, crane runway girders, and cold-formed Z/C purlins engineered to wind and structural load codes right at our Rajakkal engineering desk.",
+      },
+      {
+        title: "Skilled Rajakkal Fabrication Bays",
+        detail:
+          "Shop-controlled cutting, fit-up, welding, and protective primer application inside dual-crane bays at Rajakkal (Rajakal) before rapid transport to site.",
+      },
+      {
+        title: "Complete PEB Envelope & ETP Integration",
+        detail:
+          "Single-point delivery combining structural steel, industrial sheds, Galvalume/PUF cladding, structural glazing, and turnkey ETP/STP/RO utilities.",
+      },
+    ],
+    coreOfferings: [
+      {
+        title: "Pre-Engineered Buildings (PEB Construction)",
+        description:
+          "Clear-span factory sheds, manufacturing halls, and high-bay industrial buildings engineered and erected from our Rajakkal hub.",
+        serviceSlug: "pre-engineered-buildings",
+      },
+      {
+        title: "Heavy & Structural Steel Fabrication in Rajakkal",
+        description:
+          "Custom columns, roof trusses, pipe racks, and heavy industrial mezzanine floors for factories across Vellore District.",
+        serviceSlug: "structural-steel-fabrication",
+      },
+      {
+        title: "Roofing, PUF Cladding & Glazing Systems",
+        description:
+          "Leak-resistant Galvalume roofing, thermally insulated PUF panels, and ACP/structural glass industrial facades.",
+        serviceSlug: "roofing-and-cladding",
+      },
+      {
+        title: "Warehousing & Cold-Chain Steel Sheds",
+        description:
+          "High-eave storage sheds, dock canopies, and turnkey industrial warehousing enclosures engineered across Tamil Nadu.",
+        serviceSlug: "industrial-warehousing-solutions",
+      },
+    ],
+    serviceCoverageAreas: [
+      "Rajakkal / Rajakal Village",
+      "Pernambut Taluk",
+      "Ambur Industrial Belt",
+      "Vellore District",
+      "Ranipet District",
+      "Gudiyatham & Katpadi",
+    ],
+    industrialApplications: [
+      "Clear-Span Manufacturing & Assembly Sheds",
+      "Multi-Tier Steel Mezzanine Expansions",
+      "Tannery, Leather & Footwear Sheds",
+      "Cold Storage & Logistics Warehouses",
+      "Galvalume Roofing & Facade Retrofits",
+      "Integrated ETP, STP & Utility Pipe Racks",
+    ],
+    featuredProjectSlugs: [
+      "michlin-factory-mezzanine-floor",
+      "automotive-factory-shed-pune",
+      "auto-component-plant-roofing-cladding",
+    ],
+    nearbyLocationSlugs: [
+      "industrial-fabrication-pernambut",
+      "steel-fabrication-vellore",
+      "steel-fabrication-ambur",
+      "peb-industrial-shed-solutions-vellore",
+    ],
+  },
+  {
     slug: "steel-fabrication-vellore",
     city: "Vellore",
-    districtOrState: "Vellore District, Tamil Nadu",
-    h1: "Steel Fabrication Works in Vellore",
-    eyebrow: "Regional Engineering — Vellore District",
+    districtOrState: "Vellore & Ranipet Districts, Tamil Nadu",
+    h1: "Heavy Industrial & Steel Fabrication Works in Vellore",
+    eyebrow: "Regional Engineering — Vellore & Ranipet Districts",
     breadcrumbLabel: "Steel Fabrication in Vellore",
     seoTitle:
       "Steel Fabrication Works in Vellore — Heavy Steel & PEB",
     seoDescription:
-      "ISO 9001:2015 Certified steel fabrication works in Vellore & heavy steel fabrication contractors serving Pernambut, Ambur, Katpadi, Gudiyatham & Ranipet industrial belts. Call +91 9715616589.",
+      "ISO 9001:2015 Certified heavy industrial fabrication in Vellore, structural steel fabrication works, PEB contractors in Vellore & industrial shed construction serving Rajakkal, Pernambut, Ambur & Ranipet District.",
     keywords: [
       "Steel Fabrication Works in Vellore",
       "Heavy Steel Fabrication in Vellore",
-      "PEB Contractors in Vellore",
+      "Heavy industrial fabrication in Vellore",
+      "Industrial shed construction in Vellore",
+      "PEB building contractors in Vellore",
       "Structural Steel Fabrication in Tamil Nadu",
-      "Hitech Engineering and Enviro Solutions Private Limited",
     ],
     heroDescription:
-      "Headquartered within Vellore District at Pernambut Taluk, Hitech Enviro Solutions delivers precision structural steel fabrication, heavy trusses, mezzanine floors, and industrial sheds across Vellore's industrial estates.",
+      "Headquartered within Vellore District at Rajakkal (Pernambut Taluk), Hitech Engineering and Enviro Solutions Private Limited delivers precision structural steel fabrication, heavy trusses, mezzanine floors, and industrial sheds across Vellore and Ranipet District.",
     regionalContextTitle:
-      "Fabricated Inside Vellore District for Faster Site Delivery",
+      "Heavy Steel Fabrication Inside Vellore District for Faster Site Delivery",
     regionalContextParagraphs: [
-      "Operating our ISO 9001:2015 certified manufacturing and fabrication facility on Kadambur Main Road, Rajakkal (Pernambut Taluk, Vellore District), Hitech Enviro Solutions provides local industrial manufacturers with direct shop-to-site fabrication efficiency.",
-      "Companies across Vellore, Katpadi, Gudiyatham, Ambur, and neighboring Ranipet industrial estates avoid multi-state haulage bottlenecks by partnering with an established Vellore District steel fabricator capable of 50,000+ sq. ft. industrial executions.",
+      "Operating our ISO 9001:2015 certified manufacturing and fabrication facility at Rajakkal Village on Kadambur Main Road (Pernambut Taluk, Vellore District), Hitech Enviro Solutions provides Vellore industries with dependable local steel fabrication execution.",
+      "Factories and industrial developers across Vellore, Katpadi, Gudiyatham, Ambur, Pernambut, and neighboring Ranipet District avoid interstate transport delays by partnering with our Vellore District fabrication bays capable of executing 50,000+ sq. ft. structural steel and mezzanine scopes.",
     ],
     corridorAdvantages: [
       {
         title: "Local Fabrication Facility in Vellore District",
         detail:
-          "Client engineers can inspect steel fit-up, welding quality, and paint systems directly at our Rajakkal, Pernambut facility before dispatch.",
+          "Client engineers can inspect steel fit-up, welding tolerances, and paint systems directly at our Rajakkal, Pernambut facility before dispatch.",
       },
       {
         title: "Heavy & Multi-Tier Capacity",
@@ -64,15 +166,15 @@ export const LOCATION_PAGES: LocationLandingData[] = [
     ],
     coreOfferings: [
       {
-        title: "Heavy Structural Steel & Mezzanine Floors",
+        title: "Heavy Industrial Fabrication in Vellore",
         description:
           "Built-up columns, plate girders, roof trusses, and load-verified mezzanine extensions to expand factory floor utilization.",
         serviceSlug: "heavy-industrial-fabrication",
       },
       {
-        title: "Pre-Engineered Buildings (PEB) in Vellore",
+        title: "PEB Building Contractors in Vellore",
         description:
-          "Custom clear-span PEB factory sheds engineered for rapid installation across Vellore's manufacturing zones.",
+          "Custom clear-span PEB factory sheds engineered for rapid industrial shed construction across Vellore and Ranipet District.",
         serviceSlug: "pre-engineered-buildings",
       },
       {
@@ -88,6 +190,14 @@ export const LOCATION_PAGES: LocationLandingData[] = [
         serviceSlug: "etp-stp-plants",
       },
     ],
+    serviceCoverageAreas: [
+      "Vellore & Katpadi",
+      "Rajakkal / Pernambut Taluk",
+      "Ranipet District",
+      "Ambur",
+      "Gudiyatham",
+      "Vaniyambadi",
+    ],
     industrialApplications: [
       "Engineering & Automotive Ancillary Workshops",
       "Leather, Footwear & Processing Facilities",
@@ -101,41 +211,43 @@ export const LOCATION_PAGES: LocationLandingData[] = [
       "auto-component-plant-roofing-cladding",
     ],
     nearbyLocationSlugs: [
+      "peb-contractors-engineers-rajakkal",
+      "peb-industrial-shed-solutions-vellore",
       "steel-fabrication-ambur",
       "industrial-fabrication-pernambut",
-      "peb-industrial-shed-solutions-vellore",
     ],
   },
   {
     slug: "steel-fabrication-ambur",
     city: "Ambur",
     districtOrState: "Ambur Industrial Corridor, Tamil Nadu",
-    h1: "Industrial Steel Fabrication in Ambur",
+    h1: "Structural & Industrial Steel Fabrication in Ambur",
     eyebrow: "Regional Engineering — Ambur & Nearby Industrial Belts",
     breadcrumbLabel: "Steel Fabrication in Ambur",
     seoTitle:
-      "Industrial Steel Fabrication in Ambur — Heavy Contractors",
+      "Structural & Industrial Steel Fabrication in Ambur",
     seoDescription:
-      "Heavy fabrication contractors near Ambur serving Ambur's footwear, tannery, logistics & manufacturing units with structural steel sheds, mezzanines, roofing & ETP/ZLD systems.",
+      "Structural steel fabrication in Ambur and heavy fabrication contractors near Ambur, mobilized directly from Rajakkal, Pernambut Taluk for factory sheds, mezzanines, roofing & ETP/ZLD systems.",
     keywords: [
+      "Structural steel fabrication in Ambur",
       "Industrial Steel Fabrication in Ambur",
       "Heavy Fabrication Contractors near Ambur",
       "Steel Fabrication Works near Ambur",
       "PEB Shed Contractors Ambur Tamil Nadu",
     ],
     heroDescription:
-      "Located just along the Pernambut–Kadambur industrial corridor near Ambur, Hitech Enviro Solutions supports Ambur manufacturers with structural steel fabrication, factory sheds, mezzanines, and ZLD water recovery plants.",
+      "Located along the adjacent Rajakkal–Pernambut–Ambur corridor, Hitech Enviro Solutions supports Ambur manufacturers with structural steel fabrication, industrial factory sheds, mezzanines, and ZLD water recovery plants.",
     regionalContextTitle:
       "Adjacent Fabrication Support for Ambur Leather, Footwear & Manufacturing Units",
     regionalContextParagraphs: [
       "Ambur's footwear, leather processing, agricultural processing, and light engineering enterprises require durable clear-span production halls, elevated storage mezzanines, and dependable effluent compliance infrastructure.",
-      "With our fabrication hub located minutes away in Pernambut Taluk, our engineering and erection crews mobilize rapidly to Ambur industrial sites for structural extensions, roof replacements, heavy fabrication, and ETP/RO upgrades.",
+      "With our fabrication facility located close by at Rajakkal Village in Pernambut Taluk, our PEB engineers, fabricators, and erection crews mobilize rapidly to Ambur sites for structural extensions, roof replacements, heavy fabrication, and ETP/RO upgrades.",
     ],
     corridorAdvantages: [
       {
         title: "Immediate Corridor Mobilization",
         detail:
-          "Proximity between our Pernambut fabrication bays and Ambur slashes transport costs and keeps erection schedules tight.",
+          "Direct proximity between our Rajakkal (Pernambut) fabrication bays and Ambur slashes transport costs and keeps erection schedules tight.",
       },
       {
         title: "Dual Structural + Environmental Expertise",
@@ -150,10 +262,10 @@ export const LOCATION_PAGES: LocationLandingData[] = [
     ],
     coreOfferings: [
       {
-        title: "Heavy Fabrication & Industrial Trusses",
+        title: "Structural Steel Fabrication in Ambur",
         description:
           "Custom structural steel frames, crane beams, machine foundations, and multi-tier storage mezzanines near Ambur.",
-        serviceSlug: "heavy-industrial-fabrication",
+        serviceSlug: "structural-steel-fabrication",
       },
       {
         title: "Industrial Warehouses & Clear-Span Sheds",
@@ -174,6 +286,14 @@ export const LOCATION_PAGES: LocationLandingData[] = [
         serviceSlug: "pipeline-industrial-installation-works",
       },
     ],
+    serviceCoverageAreas: [
+      "Ambur Industrial Belt",
+      "Rajakkal / Pernambut Taluk",
+      "Vaniyambadi",
+      "Vellore District",
+      "Ranipet District",
+      "Tamil Nadu",
+    ],
     industrialApplications: [
       "Footwear Assembly & Export Units in Ambur",
       "Leather Processing & Common Utility Facilities",
@@ -186,6 +306,7 @@ export const LOCATION_PAGES: LocationLandingData[] = [
       "turnkey-etp-ro-zld-industrial-system",
     ],
     nearbyLocationSlugs: [
+      "peb-contractors-engineers-rajakkal",
       "industrial-fabrication-pernambut",
       "steel-fabrication-vellore",
       "peb-industrial-shed-solutions-vellore",
@@ -195,32 +316,33 @@ export const LOCATION_PAGES: LocationLandingData[] = [
     slug: "industrial-fabrication-pernambut",
     city: "Pernambut",
     districtOrState: "Pernambut Taluk, Vellore District, Tamil Nadu",
-    h1: "Industrial Fabrication in Pernambut",
-    eyebrow: "Manufacturing Headquarters — Pernambut Taluk",
+    h1: "Industrial Fabrication & Shed Contractors in Pernambut",
+    eyebrow: "Manufacturing Headquarters — Rajakkal, Pernambut Taluk",
     breadcrumbLabel: "Industrial Fabrication in Pernambut",
     seoTitle:
-      "Industrial Steel Fabrication in Pernambut, Vellore",
+      "Industrial Shed & Steel Fabrication in Pernambut, Vellore",
     seoDescription:
-      "Hitech Enviro Solutions (No. 346-2B & 2C, Rajakkal, Kadambur Main Road, Pernambut Taluk) — ISO 9001:2015 heavy steel fabrication, PEB structures, cladding & ETP/RO plants.",
+      "Hitech Engineering and Enviro Solutions Private Limited at Rajakkal, Kadambur Main Road, Pernambut Taluk — industrial shed contractors in Pernambut, steel fabrication workers, PEB structures, cladding & ETP/RO plants.",
     keywords: [
+      "Industrial shed contractors in Pernambut",
       "Industrial Fabrication in Pernambut",
-      "Steel Fabrication Pernambut Vellore",
-      "Hitech Enviro Solutions Pernambut",
-      "Hitech Engineering and Enviro Solutions Private Limited Pernambut",
+      "Steel fabrication in Rajakkal",
+      "Pernambut Taluk Steel Fabrication",
+      "Hitech Engineering and Enviro Solutions Private Limited",
     ],
     heroDescription:
-      "Home to our ISO 9001:2015 Certified fabrication facility on Kadambur Main Road, Rajakkal Village — delivering heavy steel structures, industrial sheds, and water treatment skids directly from Pernambut.",
+      "Home to our ISO 9001:2015 Certified fabrication facility in Rajakkal Village (Rajakal), Kadambur Main Road — delivering industrial sheds, heavy steel structures, cladding, and water treatment skids directly across Pernambut Taluk.",
     regionalContextTitle:
-      "Direct Shop-Floor Engineering at Our Pernambut Facility",
+      "Direct Shop-Floor Engineering at Our Rajakkal, Pernambut Facility",
     regionalContextParagraphs: [
-      "Our main manufacturing hub—located at No. 346-2B & 2C, Rajakkal Village & Post, Near Kalleri Mount, Kadambur Main Road, Pernambut Taluk, Vellore District, Tamil Nadu - 635 805—houses wide-bay structural fabrication lines with dual overhead crane access.",
-      "Businesses across Pernambut, Gudiyatham, Ambur, and surrounding Tamil Nadu belts partner directly with our local engineering desk for steel trusses, factory extensions, cladding retrofits, pipeline networks, and water treatment plant fabrication.",
+      "Our main manufacturing hub—located at No. 346-2B & 2C, Rajakkal Village & Post (Rajakal), Near Kalleri Mount, Kadambur Main Road, Pernambut Taluk, Vellore District, Tamil Nadu - 635 805—houses wide-bay structural fabrication lines with dual overhead crane access.",
+      "Industrial owners across Pernambut, Rajakkal, Gudiyatham, Ambur, and Vellore partner directly with our local PEB engineers and steel fabrication teams for industrial shed contracts, trusses, factory extensions, cladding retrofits, pipeline networks, and water treatment skids.",
     ],
     corridorAdvantages: [
       {
-        title: "Visit Our Facility in Person",
+        title: "Visit Our Rajakkal Facility in Person",
         detail:
-          "Meet our CAD engineers and inspect fabricated steel beams, treatment skids, and material grades directly in Rajakkal, Pernambut.",
+          "Meet our PEB engineers and inspect fabricated steel beams, treatment skids, and material grades directly at our Rajakkal, Pernambut campus.",
       },
       {
         title: "Turnkey Shop-to-Site Control",
@@ -235,15 +357,15 @@ export const LOCATION_PAGES: LocationLandingData[] = [
     ],
     coreOfferings: [
       {
-        title: "Structural Steel Fabrication & Mezzanines",
+        title: "Industrial Shed Contractors in Pernambut",
         description:
-          "Heavy columns, crane girders, industrial trusses, and mezzanine structures fabricated in Pernambut.",
-        serviceSlug: "structural-steel-fabrication",
+          "Clear-span PEB factory sheds, trusses, and industrial workshops built cleanly from our Pernambut Taluk plant.",
+        serviceSlug: "pre-engineered-buildings",
       },
       {
-        title: "Heavy Equipment & Skid Fabrication",
+        title: "Heavy Equipment & Steel Fabrication",
         description:
-          "Machine foundation bases, pipe racks, and pressure/treatment plant structural assemblies.",
+          "Columns, crane girders, mezzanine decks, machine bases, and pipe racks fabricated in Rajakkal.",
         serviceSlug: "heavy-industrial-fabrication",
       },
       {
@@ -259,6 +381,14 @@ export const LOCATION_PAGES: LocationLandingData[] = [
         serviceSlug: "roofing-and-cladding",
       },
     ],
+    serviceCoverageAreas: [
+      "Pernambut Taluk",
+      "Rajakkal / Rajakal Village",
+      "Kadambur Main Road Belt",
+      "Ambur",
+      "Gudiyatham",
+      "Vellore District",
+    ],
     industrialApplications: [
       "Pernambut Industrial Workshops & Storage Units",
       "Leather & Water-Intensive Treatment Utilities",
@@ -271,6 +401,7 @@ export const LOCATION_PAGES: LocationLandingData[] = [
       "auto-component-plant-roofing-cladding",
     ],
     nearbyLocationSlugs: [
+      "peb-contractors-engineers-rajakkal",
       "steel-fabrication-ambur",
       "steel-fabrication-vellore",
       "peb-industrial-shed-solutions-vellore",
@@ -279,33 +410,35 @@ export const LOCATION_PAGES: LocationLandingData[] = [
   {
     slug: "peb-industrial-shed-solutions-vellore",
     city: "Vellore District & Tamil Nadu",
-    districtOrState: "Vellore, Ambur, Pernambut & Tamil Nadu",
-    h1: "PEB and Industrial Shed Solutions in Vellore",
-    eyebrow: "Turnkey Factory & Warehouse Enclosures",
+    districtOrState: "Rajakkal, Pernambut, Vellore, Ranipet & Tamil Nadu",
+    h1: "PEB Building Contractors & Industrial Shed Construction in Vellore",
+    eyebrow: "Turnkey PEB Construction — Tamil Nadu",
     breadcrumbLabel: "PEB & Industrial Sheds Vellore",
     seoTitle:
-      "PEB & Industrial Shed Manufacturers in Vellore",
+      "PEB Building Contractors & Industrial Sheds in Vellore",
     seoDescription:
-      "Leading PEB contractors in Vellore and industrial shed manufacturers delivering clear-span factory sheds, EOT crane bays, warehouses & PUF/Galvalume roofing across Tamil Nadu.",
+      "PEB building contractors in Vellore, PEB fabrication company in Tamil Nadu, and industrial shed construction in Vellore & Ranipet District executed from our Rajakkal, Pernambut hub.",
     keywords: [
+      "PEB building contractors in Vellore",
       "PEB Contractors in Vellore",
+      "Industrial shed construction in Vellore",
+      "PEB fabrication company in Tamil Nadu",
+      "Roofing and cladding contractors in Tamil Nadu",
       "Industrial Shed Manufacturers in Vellore",
-      "PEB Industrial Shed Solutions in Vellore",
-      "Warehouse Construction Vellore Ambur Pernambut",
     ],
     heroDescription:
-      "Engineered clear-span Pre-Engineered Buildings (PEB) and heavy industrial factory sheds fabricated in Pernambut, Vellore District for manufacturing, logistics, and cold storage facilities.",
+      "Engineered clear-span Pre-Engineered Buildings (PEB) and heavy industrial factory sheds designed and fabricated at our Rajakkal, Pernambut facility for manufacturing, logistics, and cold storage projects across Vellore, Ranipet District, and Tamil Nadu.",
     regionalContextTitle:
-      "Turnkey Industrial Sheds Engineered for Speed, Span & Load Integrity",
+      "Turnkey PEB Construction Engineered for Speed, Span & Load Integrity",
     regionalContextParagraphs: [
-      "Expanding manufacturers in Vellore District, Ambur, Pernambut, and Ranipet require factory sheds that combine wide column-free floor plates with rapid erection and dependable heat/rain insulation.",
-      "Backed by proven 50,000 sq. ft. factory shed execution within 6-month schedules, Hitech Enviro Solutions handles structural engineering, built-up 'I' section fabrication, secondary Z/C framing, Galvalume/PUF cladding, and utility readiness under one contract.",
+      "Expanding manufacturers across Rajakkal, Pernambut, Vellore, Ambur, and Ranipet District require PEB building contractors who deliver wide column-free floor plates alongside reliable thermal insulation and clean structural detailing.",
+      "Backed by proven 50,000 sq. ft. factory shed execution within 6-month schedules, Hitech Engineering and Enviro Solutions Private Limited unites in-house PEB engineering, built-up 'I' section fabrication, secondary Z/C framing, Galvalume/PUF roofing & cladding, and plant utility readiness under one team.",
     ],
     corridorAdvantages: [
       {
         title: "Code-Compliant Primary & Secondary Steel",
         detail:
-          "Custom built-up tapered portal frames paired with high-tensile Z/C purlins and girts optimized for Vellore wind and thermal conditions.",
+          "Custom built-up tapered portal frames paired with high-tensile Z/C purlins and girts optimized for Tamil Nadu wind and thermal loads.",
       },
       {
         title: "Crane-Ready Factory Bays",
@@ -313,7 +446,7 @@ export const LOCATION_PAGES: LocationLandingData[] = [
           "Integrated crane brackets and runway girders supporting EOT material handling inside automotive and engineering sheds.",
       },
       {
-        title: "Complete Roofing, Cladding & Daylight",
+        title: "Roofing, Cladding & Daylight Envelopes",
         detail:
           "Single-window delivery including Galvalume sheets, insulated PUF panels, turbo ventilators, louvers, and translucent roof lighting.",
       },
@@ -322,7 +455,7 @@ export const LOCATION_PAGES: LocationLandingData[] = [
       {
         title: "Pre-Engineered Buildings (PEB)",
         description:
-          "Modular, wide-span primary steel structures built for rapid manufacturing deployment.",
+          "Modular, wide-span primary steel structures built for rapid manufacturing deployment across Tamil Nadu.",
         serviceSlug: "pre-engineered-buildings",
       },
       {
@@ -332,7 +465,7 @@ export const LOCATION_PAGES: LocationLandingData[] = [
         serviceSlug: "industrial-warehousing-solutions",
       },
       {
-        title: "Roofing, Wall Cladding & Glazing",
+        title: "Roofing & Cladding Contractors in Tamil Nadu",
         description:
           "Galvalume roofing, industrial wall cladding, ACP panels, and architectural glazing fronts.",
         serviceSlug: "roofing-and-cladding",
@@ -343,6 +476,14 @@ export const LOCATION_PAGES: LocationLandingData[] = [
           "Structural steel intermediate floors maximizing vertical capacity inside new or existing sheds.",
         serviceSlug: "structural-steel-fabrication",
       },
+    ],
+    serviceCoverageAreas: [
+      "Vellore District",
+      "Rajakkal / Pernambut",
+      "Ranipet District",
+      "Ambur",
+      "Chennai & Hosur Corridors",
+      "Pan-India Execution",
     ],
     industrialApplications: [
       "Automotive & Component Manufacturing Sheds",
@@ -356,6 +497,7 @@ export const LOCATION_PAGES: LocationLandingData[] = [
       "cold-storage-facility-puf-cladding",
     ],
     nearbyLocationSlugs: [
+      "peb-contractors-engineers-rajakkal",
       "steel-fabrication-vellore",
       "steel-fabrication-ambur",
       "industrial-fabrication-pernambut",
