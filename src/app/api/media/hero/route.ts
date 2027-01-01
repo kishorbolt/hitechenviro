@@ -2,11 +2,24 @@ import fs from "fs";
 import fsPromises from "fs/promises";
 import path from "path";
 import { Readable } from "stream";
-import { verifyMediaToken } from "@/lib/mediaToken";
+import { verifyMediaToken, type VideoVariant } from "@/lib/mediaToken";
 
 export const runtime = "nodejs";
 
-export async function GET(request: Request) {
+function resolveVideoFileName(variant: VideoVariant): string {
+  switch (variant) {
+    case "mobile-360":
+      return "hitech-aerial-360p.mp4";
+    case "mobile-480":
+      return "hitech-aerial-480p.mp4";
+    case "mobile":
+      return "hitech-aerial-720p.mp4";
+    default:
+      return "hitech-aerial-1080p.mp4";
+  }
+}
+
+async function handleHeroMediaRequest(request: Request, headOnly: boolean) {
   const fetchSite = request.headers.get("sec-fetch-site");
   if (fetchSite === "cross-site") {
     return new Response("Forbidden", { status: 403 });
@@ -25,10 +38,7 @@ export async function GET(request: Request) {
     });
   }
 
-  const fileName =
-    verification.variant === "mobile"
-      ? "hitech-aerial-720p.mp4"
-      : "hitech-aerial-1080p.mp4";
+  const fileName = resolveVideoFileName(verification.variant);
   const filePath = path.join(
     /*turbopackIgnore: true*/ process.cwd(),
     "private-media",
@@ -50,10 +60,21 @@ export async function GET(request: Request) {
     "Content-Type": "video/mp4",
     "Accept-Ranges": "bytes",
     "Content-Disposition": "inline",
-    "Cache-Control": "private, max-age=3600",
+    "Cache-Control":
+      "public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400",
     "X-Content-Type-Options": "nosniff",
     "X-Robots-Tag": "noindex, noarchive",
   };
+
+  if (headOnly) {
+    return new Response(null, {
+      status: 200,
+      headers: {
+        ...commonHeaders,
+        "Content-Length": String(fileSize),
+      },
+    });
+  }
 
   let start = 0;
   let requestedEnd = fileSize - 1;
@@ -86,12 +107,15 @@ export async function GET(request: Request) {
     status = 206;
   }
 
-  // Use a fast 1.5 MB initial chunk at byte 0 for rapid first-frame delivery,
-  // and up to 3.5 MB for subsequent chunks (always under Vercel 4.5 MB limit).
+  // Smaller initial range chunk on 360p/480p (~600 KB) and 720p/1080p (~1.2 MB)
+  // for fast first-frame decode, while keeping all chunks under Vercel's 4.5 MB limit.
+  const isCompactVariant =
+    verification.variant === "mobile-360" ||
+    verification.variant === "mobile-480";
   const chunkLimit =
     start === 0
-      ? Math.floor(1.5 * 1024 * 1024)
-      : Math.floor(3.5 * 1024 * 1024);
+      ? Math.floor((isCompactVariant ? 0.6 : 1.2) * 1024 * 1024)
+      : Math.floor(3.0 * 1024 * 1024);
   const end = Math.min(requestedEnd, start + chunkLimit - 1, fileSize - 1);
   const chunkSize = end - start + 1;
 
@@ -121,4 +145,12 @@ export async function GET(request: Request) {
       "Content-Length": String(chunkSize),
     },
   });
+}
+
+export async function GET(request: Request) {
+  return handleHeroMediaRequest(request, false);
+}
+
+export async function HEAD(request: Request) {
+  return handleHeroMediaRequest(request, true);
 }

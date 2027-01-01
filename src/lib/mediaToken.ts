@@ -1,6 +1,11 @@
 import crypto from "crypto";
 
-export type VideoVariant = "desktop" | "mobile" | "hls";
+export type VideoVariant =
+  | "desktop"
+  | "mobile"
+  | "mobile-480"
+  | "mobile-360"
+  | "hls";
 
 const PROCESS_FALLBACK_SECRET = crypto
   .createHash("sha256")
@@ -18,7 +23,7 @@ export function createMediaToken(
   ttlSeconds = 14400
 ): { token: string; expiresAt: number } {
   const now = Math.floor(Date.now() / 1000);
-  // Bucket expiry to 1-hour windows so valid signed segment URLs can cache
+  // Bucket expiry to 1-hour windows so valid signed segment URLs cache
   // cleanly on Vercel's edge CDN near the visitor instead of hitting origin every request.
   const bucketedNow = Math.ceil(now / 3600) * 3600;
   const expiresAt = bucketedNow + ttlSeconds;
@@ -33,19 +38,6 @@ export function createMediaToken(
   };
 }
 
-export function createSignedHeroUrl(
-  variant: "desktop" | "mobile",
-  ttlSeconds = 7200
-): string {
-  const { token } = createMediaToken(variant, ttlSeconds);
-  return `/api/media/hero?token=${encodeURIComponent(token)}`;
-}
-
-export function createSignedHlsUrl(ttlSeconds = 7200): string {
-  const { token } = createMediaToken("hls", ttlSeconds);
-  return `/api/media/hls/master.m3u8?token=${encodeURIComponent(token)}`;
-}
-
 export function verifyMediaToken(
   token: string | null
 ): { valid: true; variant: VideoVariant } | { valid: false } {
@@ -57,6 +49,8 @@ export function verifyMediaToken(
   if (
     variantRaw !== "desktop" &&
     variantRaw !== "mobile" &&
+    variantRaw !== "mobile-480" &&
+    variantRaw !== "mobile-360" &&
     variantRaw !== "hls"
   ) {
     return { valid: false };

@@ -1,15 +1,17 @@
 import fs from "fs/promises";
 import path from "path";
+import { buildMasterPlaylist } from "@/lib/hlsManifest";
 import { verifyMediaToken } from "@/lib/mediaToken";
 
 export const runtime = "nodejs";
 
-const ALLOWED_QUALITIES = new Set(["1080p", "720p", "480p"]);
+const ALLOWED_QUALITIES = new Set(["1080p", "720p", "480p", "360p"]);
 const SEGMENT_PATTERN = /^seg_\d{3}\.seg$/;
 
-export async function GET(
+async function handleHlsRequest(
   request: Request,
-  context: { params: Promise<{ slug: string[] }> }
+  context: { params: Promise<{ slug: string[] }> },
+  headOnly: boolean
 ) {
   const fetchSite = request.headers.get("sec-fetch-site");
   if (fetchSite === "cross-site") {
@@ -31,28 +33,17 @@ export async function GET(
   const encodedToken = encodeURIComponent(token);
 
   const securityHeaders = {
-    "Cache-Control": "public, max-age=3600, s-maxage=3600",
+    "Cache-Control":
+      "public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400",
     "X-Content-Type-Options": "nosniff",
     "X-Robots-Tag": "noindex, noarchive",
   };
 
-  // 1. Master adaptive playlist (ordered ascending: 480p -> 720p -> 1080p)
+  // 1. Master adaptive playlist (ordered ascending: 360p -> 480p -> 720p -> 1080p)
   if (slug.length === 1 && slug[0] === "master.m3u8") {
-    const masterPlaylist = [
-      "#EXTM3U",
-      "#EXT-X-VERSION:3",
-      "#EXT-X-INDEPENDENT-SEGMENTS",
-      '#EXT-X-STREAM-INF:BANDWIDTH=1050000,AVERAGE-BANDWIDTH=850000,RESOLUTION=854x480,CODECS="avc1.4d401e",FRAME-RATE=30.000',
-      `/api/media/hls/480p/index.m3u8?token=${encodedToken}`,
-      '#EXT-X-STREAM-INF:BANDWIDTH=2200000,AVERAGE-BANDWIDTH=1800000,RESOLUTION=1280x720,CODECS="avc1.64001f",FRAME-RATE=30.000',
-      `/api/media/hls/720p/index.m3u8?token=${encodedToken}`,
-      '#EXT-X-STREAM-INF:BANDWIDTH=4000000,AVERAGE-BANDWIDTH=3400000,RESOLUTION=1920x1080,CODECS="avc1.640029",FRAME-RATE=30.000',
-      `/api/media/hls/1080p/index.m3u8?token=${encodedToken}`,
-      "",
-    ].join("\n");
-
+    const masterPlaylist = buildMasterPlaylist(encodedToken);
     const body = Buffer.from(masterPlaylist, "utf8");
-    return new Response(body, {
+    return new Response(headOnly ? null : body, {
       status: 200,
       headers: {
         ...securityHeaders,
@@ -97,7 +88,7 @@ export async function GET(
       .join("\n");
 
     const body = Buffer.from(signed, "utf8");
-    return new Response(body, {
+    return new Response(headOnly ? null : body, {
       status: 200,
       headers: {
         ...securityHeaders,
@@ -124,6 +115,23 @@ export async function GET(
       segmentName
     );
 
+    if (headOnly) {
+      try {
+        const stat = await fs.stat(/*turbopackIgnore: true*/ segPath);
+        return new Response(null, {
+          status: 200,
+          headers: {
+            ...securityHeaders,
+            "Content-Type": "video/mp2t",
+            "Content-Length": String(stat.size),
+            "Content-Disposition": "inline",
+          },
+        });
+      } catch {
+        return new Response("Segment not found", { status: 404 });
+      }
+    }
+
     let segmentBytes: Buffer;
     try {
       segmentBytes = await fs.readFile(/*turbopackIgnore: true*/ segPath);
@@ -143,4 +151,18 @@ export async function GET(
   }
 
   return new Response("Not found", { status: 404 });
+}
+
+export async function GET(
+  request: Request,
+  context: { params: Promise<{ slug: string[] }> }
+) {
+  return handleHlsRequest(request, context, false);
+}
+
+export async function HEAD(
+  request: Request,
+  context: { params: Promise<{ slug: string[] }> }
+) {
+  return handleHlsRequest(request, context, true);
 }

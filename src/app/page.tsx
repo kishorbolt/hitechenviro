@@ -35,13 +35,13 @@ export default async function HomePage() {
   const hlsBundle = buildSignedHlsBundle();
 
   // Inline early prefetch starts seg_000 & seg_001 immediately at HTML parse time
-  // (4s of buffered footage) before React / hls.js bundles finish hydrating.
+  // matched to RAM & network speed (360p for <=2GB/slow 3G, 480p for 4G/desktop).
   const prefetchScript = !isSafariNative
-    ? `(function(){try{var c=navigator.connection;if(c&&(c.saveData||c.effectiveType==="2g"||c.effectiveType==="slow-2g"))return;var m=window.matchMedia("(max-width:767px)").matches||(c&&c.effectiveType==="3g");var urls=m?${JSON.stringify(
-        hlsBundle.mobileInitialSegUrls
+    ? `(function(){try{var c=navigator.connection;var dm=navigator.deviceMemory;var hc=navigator.hardwareConcurrency||4;var slow=!!(c&&(c.saveData||c.effectiveType==="2g"||c.effectiveType==="slow-2g"||c.effectiveType==="3g"));var lowRam=(typeof dm==="number"&&dm<=2)||(window.matchMedia("(max-width:767px)").matches&&hc<=4);var urls=(slow||lowRam)?${JSON.stringify(
+        hlsBundle.lowInitialSegUrls
       )}:${JSON.stringify(
-        hlsBundle.desktopInitialSegUrls
-      )};window.__hitechSegs={};urls.forEach(function(u){window.__hitechSegs[u]={startMs:performance.now(),promise:fetch(u,{credentials:"same-origin"}).then(function(r){return r.ok?r.arrayBuffer().then(function(b){return{buf:b,res:r};}):null;}).catch(function(){return null;})};});}catch(e){}})();`
+        hlsBundle.standardInitialSegUrls
+      )};if(c&&c.saveData)urls=urls.slice(0,1);window.__hitechSegs={};urls.forEach(function(u){var t0=performance.now();window.__hitechSegs[u]={startMs:t0,promise:fetch(u,{credentials:"same-origin"}).then(function(r){var tf=performance.now();return r.ok?r.arrayBuffer().then(function(b){return{buf:b,res:r,firstMs:tf,endMs:performance.now()};}):null;}).catch(function(){return null;})};});}catch(e){}})();`
     : null;
 
   const featuredProjects = PROJECTS.filter((p) => p.featured).slice(0, 3);

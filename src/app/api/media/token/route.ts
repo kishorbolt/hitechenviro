@@ -9,14 +9,19 @@ export async function GET(request: Request) {
 
   const { searchParams } = new URL(request.url);
   const requested = searchParams.get("v");
-  const variant: VideoVariant =
-    requested === "mobile"
-      ? "mobile"
-      : requested === "hls"
-      ? "hls"
-      : "desktop";
 
-  const { token, expiresAt } = createMediaToken(variant, 7200);
+  let variant: VideoVariant = "desktop";
+  if (requested === "mobile-360" || requested === "360p") {
+    variant = "mobile-360";
+  } else if (requested === "mobile-480" || requested === "480p") {
+    variant = "mobile-480";
+  } else if (requested === "mobile" || requested === "720p") {
+    variant = "mobile";
+  } else if (requested === "hls") {
+    variant = "hls";
+  }
+
+  const { token, expiresAt } = createMediaToken(variant, 14400);
   const encoded = encodeURIComponent(token);
 
   const url =
